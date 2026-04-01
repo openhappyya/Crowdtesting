@@ -1,0 +1,16 @@
+{
+  "name": "final-exam-review-manager",
+  "version": "1.0.0",
+  "description": "期末复习进度管理桌面应用",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["electron", "review", "exam"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

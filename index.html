@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期末复习进度管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #0ea5e9;
+            --secondary-color: #06b6d4;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --warning-color: #f97316;
+            --info-color: #6366f1;
+            --bg-color: #f0f9ff;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #0891b2 100%);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 290px;
+            background: var(--card-bg);
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 28px 24px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .countdown-card {
+            margin: 20px;
+            padding: 24px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .countdown-title {
+            font-size: 14px;
+            color: #92400e;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .countdown-display {
+            font-size: 42px;
+            font-weight: 800;
+            color: #b45309;
+            line-height: 1;
+        }
+
+        .countdown-unit {
+            font-size: 13px;
+            color: #92400e;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            margin: 2px 0;
+        }
+
+        .nav-item:hover {
+            background: rgba(14, 165, 233, 0.08);
+        }
+
+        .nav-item.active {
+            background: rgba(14, 165, 233, 0.12);
+            border-left-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg-color);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .calendar-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .calendar-nav-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: var(--bg-color);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .view-btn.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .calendar-nav-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .calendar-month {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-secondary);
+            padding: 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .calendar-day {
+            min-height: 160px;
+            padding: 12px;
+            border-radius: 16px;
+            background: var(--bg-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .calendar-day:hover {
+            background: rgba(14, 165, 233, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(6, 182, 212, 0.1));
+            border-color: var(--primary-color);
+        }
+
+        .calendar-day.selected {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.4;
+        }
+
+        .day-number {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .day-events {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .day-events::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .day-events::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .event-item {
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .event-item:hover {
+            transform: scale(1.02);
+        }
+
+        .event-item.plan {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.1));
+            color: #b45309;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .event-item.completed {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.1));
+            color: #047857;
+            border-left: 3px solid var(--success-color);
+        }
+
+        .event-item.subject {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.1));
+            color: #4338ca;
+            border-left: 3px solid var(--info-color);
+        }
+
+        .event-item.task {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(249, 115, 22, 0.1));
+            color: #c2410c;
+            border-left: 3px solid var(--warning-color);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 540px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: modalIn 0.3s ease;
+            z-index: 100000;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--bg-color);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .modal-close:hover {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            background: var(--bg-color);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 28px;
+        }
+
+        .list-item {
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: var(--bg-color);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .list-item:hover {
+            background: rgba(14, 165, 233, 0.06);
+            border-color: rgba(14, 165, 233, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .list-item-content {
+            flex: 1;
+        }
+
+        .list-item-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .list-item-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+            font-size: 18px;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .icon-btn.edit:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .icon-btn.delete:hover {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .icon-btn.complete:hover {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .subject-progress {
+            width: 100%;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 6px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .subject-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            background: var(--bg-color);
+            padding: 6px;
+            border-radius: 14px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border-radius: 10px;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border: none;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        .settings-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .setting-info h4 {
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .setting-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .week-view-container {
+            display: none;
+        }
+
+        .week-view-container.active {
+            display: block;
+        }
+
+        .month-view-container.active {
+            display: block;
+        }
+
+        .month-view-container {
+            display: none;
+        }
+
+        .plan-group-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .plan-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .plan-group-header h4 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .plan-group-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .plan-group-item {
+            padding: 16px;
+            background: var(--bg-color);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .week-day-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            min-height: 250px;
+        }
+
+        .week-day-card.today {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.05), rgba(6, 182, 212, 0.05));
+        }
+
+        .week-day-header {
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .week-day-header .day-name {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-left: 8px;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 16px;
+        }
+
+        .quick-add-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quick-add-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .quick-add-btn.plan {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-color);
+        }
+
+        .quick-add-btn.plan:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .quick-add-btn.task {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--warning-color);
+        }
+
+        .quick-add-btn.task:hover {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .day-detail-content {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .day-events-section {
+            margin-bottom: 20px;
+        }
+
+        .day-events-section h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📚 复习管理器</h1>
+            </div>
+
+            <div class="countdown-card">
+                <div class="countdown-title">距离期末考试</div>
+                <div id="countdownDisplay">
+                    <span class="countdown-display" id="daysCount">--</span>
+                    <span class="countdown-unit">天</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" data-section="calendar">
+                    <span class="nav-icon">📅</span>
+                    日历视图
+                </div>
+                <div class="nav-item" data-section="subjects">
+                    <span class="nav-icon">📖</span>
+                    复习科目
+                </div>
+                <div class="nav-item" data-section="plans">
+                    <span class="nav-icon">📋</span>
+                    复习计划
+                </div>
+                <div class="nav-item" data-section="tasks">
+                    <span class="nav-icon">✏️</span>
+                    刷题记录
+                </div>
+                <div class="nav-item" data-section="settings">
+                    <span class="nav-icon">⚙️</span>
+                    设置
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <section class="content-section active" id="section-calendar">
+                <div class="section-header">
+                    <h2>日历视图</h2>
+                    <button class="btn btn-primary" onclick="openModal('dayDetail')">
+                        <span>+</span> 添加今日任务
+                    </button>
+                </div>
+
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <div class="calendar-nav-group">
+                            <div class="view-toggle">
+                                <button class="view-btn active" onclick="setView('month')">月视图</button>
+                                <button class="view-btn" onclick="setView('week')">周视图</button>
+                            </div>
+                            <div class="calendar-nav">
+                                <button class="calendar-nav-btn" onclick="prevPeriod()">←</button>
+                                <button class="calendar-nav-btn" onclick="goToToday()">今天</button>
+                                <button class="calendar-nav-btn" onclick="nextPeriod()">→</button>
+                            </div>
+                        </div>
+                        <div class="calendar-month" id="calendarMonth">2024年1月</div>
+                    </div>
+
+                    <div class="month-view-container active" id="monthView">
+                        <div class="calendar-weekdays">
+                            <div class="calendar-weekday">日</div>
+                            <div class="calendar-weekday">一</div>
+                            <div class="calendar-weekday">二</div>
+                            <div class="calendar-weekday">三</div>
+                            <div class="calendar-weekday">四</div>
+                            <div class="calendar-weekday">五</div>
+                            <div class="calendar-weekday">六</div>
+                        </div>
+                        <div class="calendar-days" id="calendarDays"></div>
+                    </div>
+
+                    <div class="week-view-container" id="weekView">
+                        <div class="week-grid" id="weekGrid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section" id="section-subjects">
+                <div class="section-header">
+                    <h2>复习科目</h2>
+                    <button class="btn btn-primary" onclick="openModal('subject')">
+                        <span>+</span> 添加科目
+                    </button>
+                </div>
+
+                <div id="subjectsList"></div>
+            </section>
+
+            <section class="content-section" id="section-plans">
+                <div class="section-header">
+                    <h2>复习计划</h2>
+                    <button class="btn btn-primary" onclick="openModal('plan')">
+                        <span>+</span> 添加计划
+                    </button>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-tab="weekly">周计划</div>
+                    <div class="tab" data-tab="daily">日计划</div>
+                    <div class="tab" data-tab="recurring">重复计划</div>
+                    <div class="tab" data-tab="groups">计划组</div>
+                </div>
+
+                <div id="plansList"></div>
+            </section>
+
+            <section class="content-section" id="section-tasks">
+                <div class="section-header">
+                    <h2>刷题记录</h2>
+                    <button class="btn btn-primary" onclick="openModal('task')">
+                        <span>+</span> 添加题目
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div class="stat-label">总题目数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div class="stat-label">已完成</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayTasks">0</div>
+                        <div class="stat-label">今日完成</div>
+                    </div>
+                </div>
+
+                <div id="tasksList"></div>
+            </section>
+
+            <section class="content-section" id="section-settings">
+                <div class="section-header">
+                    <h2>设置</h2>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 24px; font-size: 20px; font-weight: 700;">基本设置</h3>
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label class="form-label">期末考试时间</label>
+                            <input type="date" class="form-input" id="examDate" onchange="saveExamDate()">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>每日提醒时间</h4>
+                                <p>设置填写每日复习任务的提醒时间</p>
+                            </div>
+                            <input type="time" class="form-input" style="width: 140px;" id="dailyReminderTime" onchange="saveSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>新周提醒</h4>
+                                <p>在新一周开始前提醒创建周计划</p>
+                            </div>
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" id="weeklyReminderEnabled" onchange="saveSettings()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modal-subject">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="subjectModalTitle">添加科目</h3>
+                <button class="modal-close" onclick="closeModal('subject')">×</button>
+            </div>
+            <form id="subjectForm">
+                <input type="hidden" id="subjectId">
+                <div class="form-group">
+                    <label class="form-label">科目名称</label>
+                    <input type="text" class="form-input" id="subjectName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">章节总数</label>
+                    <input type="number" class="form-input" id="subjectChapters" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">已完成章节</label>
+                    <input type="number" class="form-input" id="subjectCompleted" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-input form-textarea" id="subjectNote"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('subject')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-plan">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="planModalTitle">添加计划</h3>
+                <button class="modal-close" onclick="closeModal('plan')">×</button>
+            </div>
+            <form id="planForm">
+                <input type="hidden" id="planId">
+                <div class="form-group">
+                    <label class="form-label">计划标题</label>
+                    <input type="text" class="form-input" id="planTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">计划类型</label>
+                    <select class="form-input form-select" id="planType">
+                        <option value="daily">日计划</option>
+                        <option value="weekly">周计划</option>
+                        <option value="recurring">重复计划</option>
+                    </select>
+                </div>
+                <div class="form-group" id="planGroupSection" style="display: none;">
+                    <label class="form-label">计划组</label>
+                    <select class="form-input form-select" id="planGroup">
+                        <option value="">无</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary" style="margin-top: 10px; width: 100%;" onclick="openModal('planGroup')">+ 创建新计划组</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">日期</label>
+                    <input type="date" class="form-input" id="planDate">
+                </div>
+                <div class="form-group" id="recurringOptions" style="display: none;">
+                    <label class="form-label">重复周期</label>
+                    <select class="form-input form-select" id="planRecurrence">
+                        <option value="daily">每天</option>
+                        <option value="weekly">每周</option>
+                        <option value="weekday">工作日</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">关联科目</label>
+                    <select class="form-input form-select" id="planSubject"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">计划内容</label>
+                    <textarea class="form-input form-textarea" id="planContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="planCompleted">
+                        <label for="planCompleted" class="form-label" style="margin-bottom: 0;">已完成</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('plan')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-planGroup">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>创建计划组</h3>
+                <button class="modal-close" onclick="closeModal('planGroup')">×</button>
+            </div>
+            <form id="planGroupForm">
+                <input type="hidden" id="planGroupId">
+                <div class="form-group">
+                    <label class="form-label">计划组名称</label>
+                    <input type="text" class="form-input" id="planGroupName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea class="form-input form-textarea" id="planGroupDesc"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">重复规则</label>
+                    <select class="form-input form-select" id="planGroupRecurrence">
+                        <option value="weekly">每周重复</option>
+                        <option value="biweekly">每两周重复</option>
+                        <option value="monthly">每月重复</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('planGroup')">取消</button>
+                    <button type="submit" class="btn btn-primary">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-task">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">添加题目</h3>
+                <button class="modal-close" onclick="closeModal('task')">×</button>
+            </div>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label class="form-label">题目描述</label>
+                    <input type="text" class="form-input" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">所属科目</label>
+                    <select class="form-input form-select" id="taskSubject"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">难度</label>
+                    <select class="form-input form-select" id="taskDifficulty">
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">完成日期</label>
+                    <input type="date" class="form-input" id="taskDate">
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="taskCompleted">
+                        <label for="taskCompleted" class="form-label" style="margin-bottom: 0;">已完成</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">笔记</label>
+                    <textarea class="form-input form-textarea" id="taskNote"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('task')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-dayDetail">
+        <div class="modal" style="max-width: 640px;">
+            <div class="modal-header">
+                <h3 id="dayDetailTitle">日期详情</h3>
+                <button class="modal-close" onclick="closeModal('dayDetail')">×</button>
+            </div>
+            <div id="dayDetailContent" class="day-detail-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        let appData = {
+            subjects: [],
+            plans: [],
+            tasks: [],
+            planGroups: [],
+            examDate: null,
+            settings: {
+                dailyReminderTime: '09:00',
+                weeklyReminderEnabled: true
+            }
+        };
+
+        let currentDate = new Date();
+        let selectedDate = null;
+        let currentView = 'month';
+        let reminderIntervals = [];
+
+        async function init() {
+            await loadData();
+            renderCalendar();
+            renderSubjects();
+            renderPlans();
+            renderTasks();
+            updateSettings();
+            updateCountdown();
+            setupNavigation();
+            setupForms();
+            setupTabs();
+            setupReminders();
+            
+            setInterval(updateCountdown, 60000);
+            setInterval(checkReminders, 60000);
+        }
+
+        async function loadData() {
+            const data = await ipcRenderer.invoke('read-data');
+            if (data) {
+                appData = { ...appData, ...data };
+            }
+        }
+
+        async function saveData() {
+            await ipcRenderer.invoke('write-data', appData);
+        }
+
+        function setView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.view-btn[onclick="setView('${view}')"]`).classList.add('active');
+            
+            document.getElementById('monthView').classList.remove('active');
+            document.getElementById('weekView').classList.remove('active');
+            
+            if (view === 'month') {
+                document.getElementById('monthView').classList.add('active');
+            } else {
+                document.getElementById('weekView').classList.add('active');
+            }
+            renderCalendar();
+        }
+
+        function prevPeriod() {
+            if (currentView === 'month') {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+            } else {
+                currentDate.setDate(currentDate.getDate() - 7);
+            }
+            renderCalendar();
+        }
+
+        function nextPeriod() {
+            if (currentView === 'month') {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+            } else {
+                currentDate.setDate(currentDate.getDate() + 7);
+            }
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            renderCalendar();
+        }
+
+        function setupNavigation() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    const section = item.dataset.section;
+                    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                    document.getElementById('section-' + section).classList.add('active');
+                });
+            });
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderPlans();
+                });
+            });
+        }
+
+        function setupForms() {
+            document.getElementById('subjectForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                saveSubject();
+            });
+
+            document.getElementById('planForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                savePlan();
+            });
+
+            document.getElementById('taskForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                saveTask();
+            });
+
+            document.getElementById('planGroupForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                savePlanGroup();
+            });
+
+            document.getElementById('planType').addEventListener('change', (e) => {
+                const recurringOptions = document.getElementById('recurringOptions');
+                const planGroupSection = document.getElementById('planGroupSection');
+                recurringOptions.style.display = e.target.value === 'recurring' ? 'block' : 'none';
+                planGroupSection.style.display = e.target.value === 'recurring' ? 'block' : 'none';
+            });
+        }
+
+        function openModal(type, data = null) {
+            const modal = document.getElementById('modal-' + type);
+            modal.classList.add('active');
+            
+            if (type === 'subject') {
+                if (data) {
+                    document.getElementById('subjectModalTitle').textContent = '编辑科目';
+                    document.getElementById('subjectId').value = data.id;
+                    document.getElementById('subjectName').value = data.name;
+                    document.getElementById('subjectChapters').value = data.chapters;
+                    document.getElementById('subjectCompleted').value = data.completed;
+                    document.getElementById('subjectNote').value = data.note || '';
+                } else {
+                    document.getElementById('subjectModalTitle').textContent = '添加科目';
+                    document.getElementById('subjectForm').reset();
+                    document.getElementById('subjectId').value = '';
+                    document.getElementById('subjectChapters').value = 1;
+                    document.getElementById('subjectCompleted').value = 0;
+                }
+            } else if (type === 'plan') {
+                updateSubjectSelects();
+                updatePlanGroupSelect();
+                if (data) {
+                    document.getElementById('planModalTitle').textContent = '编辑计划';
+                    document.getElementById('planId').value = data.id;
+                    document.getElementById('planTitle').value = data.title;
+                    document.getElementById('planType').value = data.type;
+                    document.getElementById('planDate').value = data.date || '';
+                    document.getElementById('planRecurrence').value = data.recurrence || 'daily';
+                    document.getElementById('planGroup').value = data.planGroupId || '';
+                    document.getElementById('planSubject').value = data.subjectId || '';
+                    document.getElementById('planContent').value = data.content;
+                    document.getElementById('planCompleted').checked = data.completed || false;
+                    document.getElementById('recurringOptions').style.display = data.type === 'recurring' ? 'block' : 'none';
+                    document.getElementById('planGroupSection').style.display = data.type === 'recurring' ? 'block' : 'none';
+                } else {
+                    document.getElementById('planModalTitle').textContent = '添加计划';
+                    document.getElementById('planForm').reset();
+                    document.getElementById('planId').value = '';
+                    document.getElementById('planType').value = 'daily';
+                    document.getElementById('recurringOptions').style.display = 'none';
+                    document.getElementById('planGroupSection').style.display = 'none';
+                    if (selectedDate) {
+                        document.getElementById('planDate').value = formatDateForInput(selectedDate);
+                    } else {
+                        document.getElementById('planDate').value = formatDateForInput(new Date());
+                    }
+                }
+            } else if (type === 'task') {
+                updateSubjectSelects();
+                if (data) {
+                    document.getElementById('taskModalTitle').textContent = '编辑题目';
+                    document.getElementById('taskId').value = data.id;
+                    document.getElementById('taskTitle').value = data.title;
+                    document.getElementById('taskSubject').value = data.subjectId || '';
+                    document.getElementById('taskDifficulty').value = data.difficulty || 'medium';
+                    document.getElementById('taskDate').value = data.date || '';
+                    document.getElementById('taskCompleted').checked = data.completed || false;
+                    document.getElementById('taskNote').value = data.note || '';
+                } else {
+                    document.getElementById('taskModalTitle').textContent = '添加题目';
+                    document.getElementById('taskForm').reset();
+                    document.getElementById('taskId').value = '';
+                    document.getElementById('taskDifficulty').value = 'medium';
+                    if (selectedDate) {
+                        document.getElementById('taskDate').value = formatDateForInput(selectedDate);
+                    } else {
+                        document.getElementById('taskDate').value = formatDateForInput(new Date());
+                    }
+                }
+            } else if (type === 'dayDetail') {
+                const date = data || new Date();
+                selectedDate = date;
+                document.getElementById('dayDetailTitle').textContent = formatDate(date);
+                renderDayDetail(date);
+            }
+        }
+
+        function closeModal(type) {
+            document.getElementById('modal-' + type).classList.remove('active');
+        }
+
+        function updateSubjectSelects() {
+            const selects = [document.getElementById('planSubject'), document.getElementById('taskSubject')];
+            selects.forEach(select => {
+                select.innerHTML = '<option value="">无</option>';
+                appData.subjects.forEach(subject => {
+                    select.innerHTML += `<option value="${subject.id}">${subject.name}</option>`;
+                });
+            });
+        }
+
+        function updatePlanGroupSelect() {
+            const select = document.getElementById('planGroup');
+            select.innerHTML = '<option value="">无</option>';
+            appData.planGroups.forEach(group => {
+                select.innerHTML += `<option value="${group.id}">${group.name}</option>`;
+            });
+        }
+
+        async function saveSubject() {
+            const id = document.getElementById('subjectId').value;
+            const subject = {
+                id: id || Date.now().toString(),
+                name: document.getElementById('subjectName').value,
+                chapters: parseInt(document.getElementById('subjectChapters').value) || 1,
+                completed: parseInt(document.getElementById('subjectCompleted').value) || 0,
+                note: document.getElementById('subjectNote').value,
+                createdAt: id ? undefined : new Date().toISOString()
+            };
+
+            if (id) {
+                const index = appData.subjects.findIndex(s => s.id === id);
+                appData.subjects[index] = { ...appData.subjects[index], ...subject };
+            } else {
+                appData.subjects.push(subject);
+            }
+
+            await saveData();
+            renderSubjects();
+            renderCalendar();
+            closeModal('subject');
+        }
+
+        function deleteSubject(id) {
+            if (confirm('确定要删除这个科目吗？')) {
+                appData.subjects = appData.subjects.filter(s => s.id !== id);
+                saveData();
+                renderSubjects();
+                renderCalendar();
+            }
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subjectsList');
+            
+            if (appData.subjects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>还没有添加任何科目，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appData.subjects.map(subject => {
+                const progress = Math.min(100, (subject.completed / subject.chapters) * 100);
+                return `
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title">${subject.name}</div>
+                            <div class="list-item-desc">进度: ${subject.completed}/${subject.chapters} 章</div>
+                            <div class="subject-progress">
+                                <div class="subject-progress-bar" style="width: ${progress}%"></div>
+                            </div>
+                            ${subject.note ? `<div class="list-item-desc" style="margin-top: 8px;">${subject.note}</div>` : ''}
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="icon-btn edit" onclick='openModal("subject", ${JSON.stringify(subject)})'>✏️</button>
+                            <button class="icon-btn delete" onclick="deleteSubject('${subject.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function savePlan() {
+            const id = document.getElementById('planId').value;
+            const plan = {
+                id: id || Date.now().toString(),
+                title: document.getElementById('planTitle').value,
+                type: document.getElementById('planType').value,
+                date: document.getElementById('planDate').value,
+                recurrence: document.getElementById('planRecurrence').value,
+                planGroupId: document.getElementById('planGroup').value,
+                subjectId: document.getElementById('planSubject').value,
+                content: document.getElementById('planContent').value,
+                completed: document.getElementById('planCompleted').checked,
+                createdAt: id ? undefined : new Date().toISOString()
+            };
+
+            if (id) {
+                const index = appData.plans.findIndex(p => p.id === id);
+                appData.plans[index] = { ...appData.plans[index], ...plan };
+            } else {
+                appData.plans.push(plan);
+            }
+
+            await saveData();
+            renderPlans();
+            renderCalendar();
+            closeModal('plan');
+        }
+
+        async function savePlanGroup() {
+            const id = document.getElementById('planGroupId').value;
+            const group = {
+                id: id || Date.now().toString(),
+                name: document.getElementById('planGroupName').value,
+                description: document.getElementById('planGroupDesc').value,
+                recurrence: document.getElementById('planGroupRecurrence').value,
+                createdAt: id ? undefined : new Date().toISOString()
+            };
+
+            if (id) {
+                const index = appData.planGroups.findIndex(g => g.id === id);
+                appData.planGroups[index] = { ...appData.planGroups[index], ...group };
+            } else {
+                appData.planGroups.push(group);
+            }
+
+            await saveData();
+            updatePlanGroupSelect();
+            renderPlans();
+            closeModal('planGroup');
+        }
+
+        function deletePlan(id) {
+            if (confirm('确定要删除这个计划吗？')) {
+                appData.plans = appData.plans.filter(p => p.id !== id);
+                saveData();
+                renderPlans();
+                renderCalendar();
+            }
+        }
+
+        function deletePlanGroup(id) {
+            if (confirm('确定要删除这个计划组吗？')) {
+                appData.planGroups = appData.planGroups.filter(g => g.id !== id);
+                saveData();
+                updatePlanGroupSelect();
+                renderPlans();
+            }
+        }
+
+        function togglePlanComplete(id) {
+            const plan = appData.plans.find(p => p.id === id);
+            if (plan) {
+                plan.completed = !plan.completed;
+                saveData();
+                renderPlans();
+                renderCalendar();
+            }
+        }
+
+        function renderPlans() {
+            const activeTab = document.querySelector('.tab.active')?.dataset.tab || 'weekly';
+            const container = document.getElementById('plansList');
+            
+            if (activeTab === 'groups') {
+                renderPlanGroups(container);
+                return;
+            }
+            
+            let filteredPlans = appData.plans;
+            if (activeTab === 'weekly') {
+                filteredPlans = appData.plans.filter(p => p.type === 'weekly');
+            } else if (activeTab === 'daily') {
+                filteredPlans = appData.plans.filter(p => p.type === 'daily');
+            } else if (activeTab === 'recurring') {
+                filteredPlans = appData.plans.filter(p => p.type === 'recurring');
+            }
+
+            if (filteredPlans.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>还没有添加任何计划，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredPlans.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = filteredPlans.map(plan => {
+                const subject = appData.subjects.find(s => s.id === plan.subjectId);
+                const planGroup = appData.planGroups.find(g => g.id === plan.planGroupId);
+                return `
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title" style="${plan.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">
+                                ${plan.title}
+                            </div>
+                            <div class="list-item-desc">
+                                ${plan.date ? formatDate(new Date(plan.date)) : ''}
+                                ${subject ? ` | 科目: ${subject.name}` : ''}
+                                ${plan.recurrence ? ` | 重复: ${getRecurrenceText(plan.recurrence)}` : ''}
+                                ${planGroup ? ` | 计划组: ${planGroup.name}` : ''}
+                            </div>
+                            <div class="list-item-desc" style="margin-top: 8px;">${plan.content}</div>
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="icon-btn complete" onclick="togglePlanComplete('${plan.id}')">
+                                ${plan.completed ? '↩️' : '✅'}
+                            </button>
+                            <button class="icon-btn edit" onclick='openModal("plan", ${JSON.stringify(plan)})'>✏️</button>
+                            <button class="icon-btn delete" onclick="deletePlan('${plan.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPlanGroups(container) {
+            if (appData.planGroups.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📁</div>
+                        <p>还没有添加任何计划组，点击下方按钮添加</p>
+                        <button class="btn btn-primary" style="margin-top: 20px;" onclick="openModal('planGroup')">
+                            <span>+</span> 创建计划组
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <button class="btn btn-primary" style="margin-bottom: 20px;" onclick="openModal('planGroup')">
+                    <span>+</span> 创建计划组
+                </button>
+                ${appData.planGroups.map(group => {
+                    const groupPlans = appData.plans.filter(p => p.planGroupId === group.id);
+                    return `
+                        <div class="list-item">
+                            <div class="list-item-content">
+                                <div class="list-item-title">${group.name}</div>
+                                <div class="list-item-desc">${group.description || '无描述'}</div>
+                                <div class="list-item-desc" style="margin-top: 8px;">
+                                    重复规则: ${getGroupRecurrenceText(group.recurrence)} | ${groupPlans.length} 个计划
+                                </div>
+                            </div>
+                            <div class="list-item-actions">
+                                <button class="icon-btn delete" onclick="deletePlanGroup('${group.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function getRecurrenceText(recurrence) {
+            const map = { daily: '每天', weekly: '每周', weekday: '工作日' };
+            return map[recurrence] || recurrence;
+        }
+
+        function getGroupRecurrenceText(recurrence) {
+            const map = { weekly: '每周', biweekly: '每两周', monthly: '每月' };
+            return map[recurrence] || recurrence;
+        }
+
+        async function saveTask() {
+            const id = document.getElementById('taskId').value;
+            const task = {
+                id: id || Date.now().toString(),
+                title: document.getElementById('taskTitle').value,
+                subjectId: document.getElementById('taskSubject').value,
+                difficulty: document.getElementById('taskDifficulty').value,
+                date: document.getElementById('taskDate').value,
+                completed: document.getElementById('taskCompleted').checked,
+                note: document.getElementById('taskNote').value,
+                createdAt: id ? undefined : new Date().toISOString()
+            };
+
+            if (id) {
+                const index = appData.tasks.findIndex(t => t.id === id);
+                appData.tasks[index] = { ...appData.tasks[index], ...task };
+            } else {
+                appData.tasks.push(task);
+            }
+
+            await saveData();
+            renderTasks();
+            renderCalendar();
+            closeModal('task');
+        }
+
+        function deleteTask(id) {
+            if (confirm('确定要删除这个题目吗？')) {
+                appData.tasks = appData.tasks.filter(t => t.id !== id);
+                saveData();
+                renderTasks();
+                renderCalendar();
+            }
+        }
+
+        function toggleTaskComplete(id) {
+            const task = appData.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderTasks();
+                renderCalendar();
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksList');
+            
+            const total = appData.tasks.length;
+            const completed = appData.tasks.filter(t => t.completed).length;
+            const today = formatDateForInput(new Date());
+            const todayCompleted = appData.tasks.filter(t => t.completed && t.date === today).length;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('todayTasks').textContent = todayCompleted;
+
+            if (appData.tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✏️</div>
+                        <p>还没有添加任何题目，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appData.tasks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = appData.tasks.map(task => {
+                const subject = appData.subjects.find(s => s.id === task.subjectId);
+                const difficultyColors = { easy: '#10b981', medium: '#f59e0b', hard: '#ef4444' };
+                const difficultyText = { easy: '简单', medium: '中等', hard: '困难' };
+                return `
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title" style="${task.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">
+                                ${task.title}
+                            </div>
+                            <div class="list-item-desc">
+                                ${task.date ? formatDate(new Date(task.date)) : ''}
+                                ${subject ? ` | 科目: ${subject.name}` : ''}
+                                <span style="color: ${difficultyColors[task.difficulty]}; margin-left: 8px; font-weight: 600;">
+                                    ● ${difficultyText[task.difficulty]}
+                                </span>
+                            </div>
+                            ${task.note ? `<div class="list-item-desc" style="margin-top: 8px;">${task.note}</div>` : ''}
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="icon-btn complete" onclick="toggleTaskComplete('${task.id}')">
+                                ${task.completed ? '↩️' : '✅'}
+                            </button>
+                            <button class="icon-btn edit" onclick='openModal("task", ${JSON.stringify(task)})'>✏️</button>
+                            <button class="icon-btn delete" onclick="deleteTask('${task.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('calendarMonth').textContent = 
+                currentView === 'month' ? `${year}年${month + 1}月` : getWeekRangeText(currentDate);
+            
+            if (currentView === 'month') {
+                renderMonthView(year, month);
+            } else {
+                renderWeekView();
+            }
+        }
+
+        function getWeekRangeText(date) {
+            const startOfWeek = new Date(date);
+            startOfWeek.setDate(date.getDate() - date.getDay());
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 6);
+            return `${startOfWeek.getMonth() + 1}月${startOfWeek.getDate()}日 - ${endOfWeek.getMonth() + 1}月${endOfWeek.getDate()}日`;
+        }
+
+        function renderMonthView(year, month) {
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay();
+            
+            const container = document.getElementById('calendarDays');
+            container.innerHTML = '';
+            
+            const prevMonthLastDay = new Date(year, month, 0);
+            for (let i = startDay - 1; i >= 0; i--) {
+                const day = prevMonthLastDay.getDate() - i;
+                container.appendChild(createCalendarDay(new Date(year, month - 1, day), true));
+            }
+            
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const date = new Date(year, month, day);
+                container.appendChild(createCalendarDay(date, false));
+            }
+            
+            const remainingDays = 42 - (startDay + lastDay.getDate());
+            for (let day = 1; day <= remainingDays; day++) {
+                container.appendChild(createCalendarDay(new Date(year, month + 1, day), true));
+            }
+        }
+
+        function renderWeekView() {
+            const container = document.getElementById('weekGrid');
+            container.innerHTML = '';
+            
+            const startOfWeek = new Date(currentDate);
+            startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+            
+            const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                container.appendChild(createWeekDayCard(date, weekDays[i]));
+            }
+        }
+
+        function createCalendarDay(date, isOtherMonth) {
+            const dayEl = document.createElement('div');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dateStr = formatDateForInput(date);
+            
+            dayEl.className = 'calendar-day';
+            if (isOtherMonth) dayEl.classList.add('other-month');
+            if (date.getTime() === today.getTime()) dayEl.classList.add('today');
+            if (selectedDate && formatDateForInput(selectedDate) === dateStr) dayEl.classList.add('selected');
+            
+            const events = getEventsForDate(date);
+            
+            dayEl.innerHTML = `
+                <div class="day-number">${date.getDate()}</div>
+                <div class="day-events">
+                    ${events.map(event => `
+                        <div class="event-item ${event.type} ${event.completed ? 'completed' : ''}">
+                            ${event.title}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            dayEl.addEventListener('click', () => openModal('dayDetail', date));
+            
+            return dayEl;
+        }
+
+        function createWeekDayCard(date, dayName) {
+            const dayEl = document.createElement('div');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dateStr = formatDateForInput(date);
+            
+            dayEl.className = 'week-day-card';
+            if (date.getTime() === today.getTime()) dayEl.classList.add('today');
+            
+            const events = getEventsForDate(date);
+            
+            dayEl.innerHTML = `
+                <div class="week-day-header">
+                    ${date.getMonth() + 1}月${date.getDate()}日
+                    <span class="day-name">周${dayName}</span>
+                </div>
+                <div class="day-events">
+                    ${events.map(event => `
+                        <div class="event-item ${event.type} ${event.completed ? 'completed' : ''}">
+                            ${event.title}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="quick-add-actions">
+                    <button class="quick-add-btn plan" onclick="selectedDate = new Date('${dateStr}'); openModal('plan')">+计划</button>
+                    <button class="quick-add-btn task" onclick="selectedDate = new Date('${dateStr}'); openModal('task')">+题目</button>
+                </div>
+            `;
+            
+            dayEl.addEventListener('click', (e) => {
+                if (!e.target.closest('button')) {
+                    openModal('dayDetail', date);
+                }
+            });
+            
+            return dayEl;
+        }
+
+        function getEventsForDate(date) {
+            const dateStr = formatDateForInput(date);
+            const events = [];
+            
+            appData.plans.forEach(plan => {
+                if (plan.date === dateStr) {
+                    events.push({
+                        id: plan.id,
+                        title: plan.title,
+                        type: 'plan',
+                        completed: plan.completed
+                    });
+                } else if (plan.type === 'recurring') {
+                    if (isRecurringOnDate(plan, date)) {
+                        events.push({
+                            id: plan.id,
+                            title: plan.title,
+                            type: 'plan',
+                            completed: plan.completed
+                        });
+                    }
+                }
+            });
+            
+            appData.tasks.forEach(task => {
+                if (task.date === dateStr) {
+                    events.push({
+                        id: task.id,
+                        title: task.title,
+                        type: 'task',
+                        completed: task.completed
+                    });
+                }
+            });
+            
+            return events;
+        }
+
+        function isRecurringOnDate(plan, date) {
+            if (!plan.recurrence) return false;
+            
+            const planDate = plan.date ? new Date(plan.date) : null;
+            const checkDate = new Date(date);
+            
+            if (planDate && checkDate < planDate) return false;
+            
+            const dayOfWeek = checkDate.getDay();
+            
+            switch (plan.recurrence) {
+                case 'daily':
+                    return true;
+                case 'weekly':
+                    return planDate ? dayOfWeek === planDate.getDay() : true;
+                case 'weekday':
+                    return dayOfWeek >= 1 && dayOfWeek <= 5;
+                default:
+                    return false;
+            }
+        }
+
+        function renderDayDetail(date) {
+            const container = document.getElementById('dayDetailContent');
+            const dateStr = formatDateForInput(date);
+            
+            const plans = appData.plans.filter(p => 
+                p.date === dateStr || (p.type === 'recurring' && isRecurringOnDate(p, date))
+            );
+            const tasks = appData.tasks.filter(t => t.date === dateStr);
+            
+            container.innerHTML = `
+                <div class="day-events-section">
+                    <h4>复习计划</h4>
+                    ${plans.length === 0 ? '<p style="color: var(--text-secondary);">暂无计划</p>' : plans.map(plan => `
+                        <div class="list-item" style="margin-bottom: 8px;">
+                            <div class="list-item-content">
+                                <div class="list-item-title" style="${plan.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">
+                                    ${plan.title}
+                                </div>
+                                <div class="list-item-desc">${plan.content}</div>
+                            </div>
+                            <div class="list-item-actions">
+                                <button class="icon-btn complete" onclick="togglePlanComplete('${plan.id}')">
+                                    ${plan.completed ? '↩️' : '✅'}
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="day-events-section">
+                    <h4>刷题记录</h4>
+                    ${tasks.length === 0 ? '<p style="color: var(--text-secondary);">暂无题目</p>' : tasks.map(task => `
+                        <div class="list-item" style="margin-bottom: 8px;">
+                            <div class="list-item-content">
+                                <div class="list-item-title" style="${task.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">
+                                    ${task.title}
+                                </div>
+                                <div class="list-item-desc">
+                                    难度: ${task.difficulty === 'easy' ? '简单' : task.difficulty === 'medium' ? '中等' : '困难'}
+                                </div>
+                            </div>
+                            <div class="list-item-actions">
+                                <button class="icon-btn complete" onclick="toggleTaskComplete('${task.id}')">
+                                    ${task.completed ? '↩️' : '✅'}
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="quick-add-actions">
+                    <button class="btn btn-primary" onclick="closeModal('dayDetail'); openModal('plan')">
+                        <span>+</span> 添加计划
+                    </button>
+                    <button class="btn btn-primary" onclick="closeModal('dayDetail'); openModal('task')">
+                        <span>+</span> 添加题目
+                    </button>
+                </div>
+            `;
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            return `${year}年${month}月${day}日 ${weekDays[date.getDay()]}`;
+        }
+
+        function formatDateForInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function saveExamDate() {
+            appData.examDate = document.getElementById('examDate').value;
+            saveData();
+            updateCountdown();
+        }
+
+        function saveSettings() {
+            appData.settings.dailyReminderTime = document.getElementById('dailyReminderTime').value;
+            appData.settings.weeklyReminderEnabled = document.getElementById('weeklyReminderEnabled').checked;
+            saveData();
+        }
+
+        function updateSettings() {
+            if (appData.examDate) {
+                document.getElementById('examDate').value = appData.examDate;
+            }
+            document.getElementById('dailyReminderTime').value = appData.settings.dailyReminderTime;
+            document.getElementById('weeklyReminderEnabled').checked = appData.settings.weeklyReminderEnabled;
+        }
+
+        function updateCountdown() {
+            if (!appData.examDate) {
+                document.getElementById('daysCount').textContent = '--';
+                return;
+            }
+            
+            const examDate = new Date(appData.examDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            examDate.setHours(0, 0, 0, 0);
+            
+            const diff = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+            document.getElementById('daysCount').textContent = diff >= 0 ? diff : '已过';
+        }
+
+        function setupReminders() {
+        }
+
+        function checkReminders() {
+        }
+
+        init();
+    </script>
+</body>
+</html>
