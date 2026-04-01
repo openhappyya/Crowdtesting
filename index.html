@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末复习进度管理</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-left">
+        <h1>📚 期末复习进度管理</h1>
+      </div>
+      <div class="header-right">
+        <div class="countdown-widget">
+          <span class="countdown-label">距离期末考试还有</span>
+          <span id="countdown-days" class="countdown-days">--</span>
+          <span class="countdown-label">天</span>
+          <button id="set-exam-date" class="btn btn-sm btn-secondary">设置</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="sidebar">
+      <button class="nav-btn active" data-tab="calendar">📅 日历视图</button>
+      <button class="nav-btn" data-tab="subjects">📖 科目管理</button>
+      <button class="nav-btn" data-tab="tasks">✅ 刷题计划</button>
+      <button class="nav-btn" data-tab="plans">📋 复习安排</button>
+      <button class="nav-btn" data-tab="groups">🔄 计划组</button>
+      <button class="nav-btn" data-tab="settings">⚙️ 设置</button>
+    </nav>
+
+    <main class="main-content">
+      <div id="tab-calendar" class="tab-content active">
+        <div class="calendar-header">
+          <button id="prev-week" class="btn btn-icon">◀</button>
+          <h2 id="current-week-display">2024年第1周</h2>
+          <button id="next-week" class="btn btn-icon">▶</button>
+          <button id="today-btn" class="btn btn-primary">今天</button>
+        </div>
+        <div class="week-calendar" id="week-calendar"></div>
+        <div class="day-detail">
+          <h3 id="selected-day-title">选择日期查看详情</h3>
+          <div class="day-tasks">
+            <div class="task-section">
+              <h4>📋 计划任务</h4>
+              <div id="day-plan-tasks" class="task-list"></div>
+            </div>
+            <div class="task-section">
+              <h4>✅ 已完成记录</h4>
+              <div id="day-completed-tasks" class="task-list"></div>
+            </div>
+          </div>
+          <div class="add-record-form">
+            <h4>添加今日完成记录</h4>
+            <select id="record-subject" class="input">
+              <option value="">选择科目</option>
+            </select>
+            <input type="text" id="record-content" class="input" placeholder="完成内容（如：刷题30道，复习第3章）">
+            <button id="add-record" class="btn btn-success">添加记录</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-subjects" class="tab-content">
+        <div class="tab-header">
+          <h2>科目管理</h2>
+          <button id="add-subject" class="btn btn-primary">+ 添加科目</button>
+        </div>
+        <div id="subjects-list" class="cards-grid"></div>
+      </div>
+
+      <div id="tab-tasks" class="tab-content">
+        <div class="tab-header">
+          <h2>刷题计划</h2>
+          <button id="add-task" class="btn btn-primary">+ 添加刷题任务</button>
+        </div>
+        <div id="tasks-list" class="cards-grid"></div>
+      </div>
+
+      <div id="tab-plans" class="tab-content">
+        <div class="tab-header">
+          <h2>复习安排</h2>
+          <button id="add-plan" class="btn btn-primary">+ 添加复习计划</button>
+        </div>
+        <div id="plans-list" class="cards-grid"></div>
+      </div>
+
+      <div id="tab-groups" class="tab-content">
+        <div class="tab-header">
+          <h2>计划组管理</h2>
+          <button id="add-plan-group" class="btn btn-primary">+ 创建计划组</button>
+        </div>
+        <div id="groups-list" class="cards-grid"></div>
+      </div>
+
+      <div id="tab-settings" class="tab-content">
+        <h2>系统设置</h2>
+        <div class="settings-form">
+          <div class="form-group">
+            <label>期末考试日期</label>
+            <input type="date" id="setting-exam-date" class="input">
+          </div>
+          <div class="form-group">
+            <label>每日提醒时间</label>
+            <input type="time" id="setting-reminder-time" class="input">
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="setting-weekly-reminder">
+              启用周计划创建提醒
+            </label>
+          </div>
+          <button id="save-settings" class="btn btn-primary">保存设置</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">标题</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
