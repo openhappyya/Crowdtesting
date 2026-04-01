@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末复习计划管理器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #ffffff;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .sidebar-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .countdown-box {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .countdown-number {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .countdown-label {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 16px 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background: #f1f5f9;
+      color: #667eea;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .main-content {
+      flex: 1;
+      background: #f8fafc;
+      overflow-y: auto;
+      padding: 28px 32px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .subject-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+
+    .subject-card:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+
+    .subject-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .subject-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: #1e293b;
+    }
+
+    .subject-color {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .task-item:hover {
+      background: #f1f5f9;
+    }
+
+    .task-item.completed {
+      opacity: 0.6;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-checkbox {
+      width: 24px;
+      height: 24px;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .task-checkbox.checked {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: transparent;
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      gap: 12px;
+    }
+
+    .task-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-subject {
+      background: #ede9fe;
+      color: #7c3aed;
+    }
+
+    .badge-plan {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .badge-completed {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .calendar-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .calendar-day {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .calendar-day:hover {
+      border-color: #667eea;
+    }
+
+    .calendar-day.today {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .calendar-day.selected {
+      border-color: #667eea;
+    }
+
+    .calendar-day-number {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .calendar-day-name {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .calendar-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .indicator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      width: 500px;
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.show .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: border-color 0.2s ease;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: #667eea;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      border-color: #667eea;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .empty-subtext {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .date-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #64748b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: all 0.2s ease;
+    }
+
+    .date-nav-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .date-nav-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .day-details {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .day-details-header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .day-details-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .day-details-subtitle {
+      color: #64748b;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .settings-label {
+      font-weight: 600;
+    }
+
+    .settings-desc {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h1>📚 复习助手</h1>
+        <div class="countdown-box">
+          <div class="countdown-number" id="countdownDays">--</div>
+          <div class="countdown-label">距离期末考试</div>
+        </div>
+      </div>
+      <div class="nav-menu">
+        <div class="nav-item active" data-page="dashboard">
+          <span>📊</span> 总览仪表盘
+        </div>
+        <div class="nav-item" data-page="subjects">
+          <span>📖</span> 科目管理
+        </div>
+        <div class="nav-item" data-page="tasks">
+          <span>✅</span> 刷题任务
+        </div>
+        <div class="nav-item" data-page="plans">
+          <span>📋</span> 复习计划
+        </div>
+        <div class="nav-item" data-page="calendar">
+          <span>📅</span> 日历视图
+        </div>
+        <div class="nav-item" data-page="settings">
+          <span>⚙️</span> 系统设置
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div id="dashboard" class="page active">
+        <div class="page-header">
+          <h2 class="page-title">总览仪表盘</h2>
+          <p class="page-subtitle">查看你的复习进度和统计数据</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statSubjects">0</div>
+            <div class="stat-label">复习科目</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTasks">0</div>
+            <div class="stat-label">总任务数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCompleted">0</div>
+            <div class="stat-label">已完成</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCompletion">0%</div>
+            <div class="stat-label">整体完成率</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">今日任务</h3>
+            <button class="btn btn-primary" onclick="openTaskModal()">+ 添加任务</button>
+          </div>
+          <div id="todayTasksList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">复习进度</h3>
+          </div>
+          <div id="subjectsProgressList"></div>
+        </div>
+      </div>
+
+      <div id="subjects" class="page">
+        <div class="page-header">
+          <h2 class="page-title">科目管理</h2>
+          <p class="page-subtitle">管理你的复习科目和进度</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">所有科目</h3>
+            <button class="btn btn-primary" onclick="openSubjectModal()">+ 添加科目</button>
+          </div>
+          <div class="grid" id="subjectsList"></div>
+        </div>
+      </div>
+
+      <div id="tasks" class="page">
+        <div class="page-header">
+          <h2 class="page-title">刷题任务</h2>
+          <p class="page-subtitle">管理你的刷题和复习任务</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">所有任务</h3>
+            <button class="btn btn-primary" onclick="openTaskModal()">+ 添加任务</button>
+          </div>
+          <div id="tasksList"></div>
+        </div>
+      </div>
+
+      <div id="plans" class="page">
+        <div class="page-header">
+          <h2 class="page-title">复习计划</h2>
+          <p class="page-subtitle">创建和管理你的复习计划组</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">计划组</h3>
+            <button class="btn btn-primary" onclick="openPlanModal()">+ 创建计划</button>
+          </div>
+          <div id="plansList"></div>
+        </div>
+      </div>
+
+      <div id="calendar" class="page">
+        <div class="page-header">
+          <h2 class="page-title">日历视图</h2>
+          <p class="page-subtitle">按周查看你的复习计划和完成记录</p>
+        </div>
+
+        <div class="card">
+          <div class="date-nav">
+            <button class="date-nav-btn" onclick="prevWeek()">←</button>
+            <span class="date-nav-title" id="weekRangeTitle"></span>
+            <button class="date-nav-btn" onclick="nextWeek()">→</button>
+          </div>
+          <div class="calendar-week" id="calendarWeek"></div>
+        </div>
+
+        <div class="day-details" id="dayDetails">
+          <div class="day-details-header">
+            <h3 class="day-details-title" id="selectedDayTitle">选择日期查看详情</h3>
+            <p class="day-details-subtitle">查看当天的计划和完成记录</p>
+          </div>
+          <div id="dayDetailsContent"></div>
+        </div>
+      </div>
+
+      <div id="settings" class="page">
+        <div class="page-header">
+          <h2 class="page-title">系统设置</h2>
+          <p class="page-subtitle">配置应用参数和提醒设置</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 20px;">基本设置</h3>
+          
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">期末考试日期</div>
+              <div class="settings-desc">设置考试日期以显示倒计时</div>
+            </div>
+            <input type="date" class="form-input" style="width: 200px;" id="examDateInput" onchange="saveExamDate()">
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">每日复习提醒时间</div>
+              <div class="settings-desc">每天这个时间提醒记录完成的任务</div>
+            </div>
+            <input type="time" class="form-input" style="width: 150px;" id="dailyReminderInput" onchange="saveSettings()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="subjectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">添加科目</h3>
+        <button class="modal-close" onclick="closeModal('subjectModal')">×</button>
+      </div>
+      <form onsubmit="saveSubject(event)">
+        <div class="form-group">
+          <label class="form-label">科目名称</label>
+          <input type="text" class="form-input" id="subjectName" placeholder="例如：高等数学" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">颜色标记</label>
+            <input type="color" class="form-input" id="subjectColor" value="#667eea">
+          </div>
+          <div class="form-group">
+            <label class="form-label">总章节数</label>
+            <input type="number" class="form-input" id="subjectChapters" min="1" value="10">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('subjectModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">添加任务</h3>
+        <button class="modal-close" onclick="closeModal('taskModal')">×</button>
+      </div>
+      <form onsubmit="saveTask(event)">
+        <div class="form-group">
+          <label class="form-label">任务标题</label>
+          <input type="text" class="form-input" id="taskTitle" placeholder="例如：完成第三章习题" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">所属科目</label>
+            <select class="form-select" id="taskSubject"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">日期</label>
+            <input type="date" class="form-input" id="taskDate" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">题目数量</label>
+            <input type="number" class="form-input" id="taskQuestions" min="1" value="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">提醒时间</label>
+            <input type="datetime-local" class="form-input" id="taskReminder">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('taskModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="planModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">创建计划组</h3>
+        <button class="modal-close" onclick="closeModal('planModal')">×</button>
+      </div>
+      <form onsubmit="savePlan(event)">
+        <div class="form-group">
+          <label class="form-label">计划名称</label>
+          <input type="text" class="form-input" id="planName" placeholder="例如：一周冲刺计划" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">开始日期</label>
+            <input type="date" class="form-input" id="planStartDate" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">结束日期</label>
+            <input type="date" class="form-input" id="planEndDate" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">重复周期</label>
+          <select class="form-select" id="planRepeat">
+            <option value="none">不重复</option>
+            <option value="weekly">每周重复</option>
+            <option value="biweekly">每两周重复</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('planModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="editPlanModal">
+    <div class="modal" style="width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">编辑计划组</h3>
+        <button class="modal-close" onclick="closeModal('editPlanModal')">×</button>
+      </div>
+      <h4 style="margin-bottom: 16px; font-weight: 600;" id="editPlanName"></h4>
+      
+      <div class="form-group">
+        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+          <input type="text" class="form-input" id="planTaskTitle" placeholder="输入任务名称" style="flex: 1;">
+          <select class="form-select" id="planTaskSubject" style="width: 150px;"></select>
+          <button class="btn btn-primary" onclick="addPlanTask()">添加</button>
+        </div>
+      </div>
+      
+      <div style="max-height: 300px; overflow-y: auto;" id="planTasksList"></div>
+      
+      <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+      
+      <div class="form-group">
+        <label class="form-label">快速应用到日期</label>
+        <div class="form-row">
+          <input type="date" class="form-input" id="applyPlanDate">
+          <button class="btn btn-primary" onclick="applyPlanToDate()">应用计划</button>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editPlanModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
