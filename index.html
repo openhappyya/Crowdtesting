@@ -205,6 +205,7 @@
             padding: 28px;
             box-shadow: var(--shadow);
             border: 1px solid var(--border-color);
+            overflow: hidden;
         }
 
         .calendar-header {
@@ -343,6 +344,8 @@
             font-size: 11px;
             max-height: 100px;
             overflow-y: auto;
+            flex: 1;
+            min-height: 0;
         }
 
         .day-events::-webkit-scrollbar {
@@ -365,7 +368,7 @@
         }
 
         .event-item:hover {
-            transform: scale(1.02);
+            opacity: 0.9;
         }
 
         .event-item.plan {
@@ -413,14 +416,15 @@
         .modal {
             background: white;
             border-radius: 24px;
-            padding: 32px;
             max-width: 540px;
             width: 90%;
             max-height: 85vh;
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
             box-shadow: var(--shadow-xl);
             animation: modalIn 0.3s ease;
             z-index: 100000;
+            overflow: hidden;
         }
 
         @keyframes modalIn {
@@ -438,7 +442,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 28px;
+            padding: 24px 32px 16px 32px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .modal-header h3 {
@@ -460,11 +466,26 @@
             font-size: 22px;
             transition: all 0.2s ease;
             color: var(--text-secondary);
+            flex-shrink: 0;
         }
 
         .modal-close:hover {
             background: var(--warning-color);
             color: white;
+        }
+
+        .modal-body {
+            padding: 20px 32px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .modal form {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
         }
 
         .form-group {
@@ -509,7 +530,9 @@
             display: flex;
             gap: 12px;
             justify-content: flex-end;
-            margin-top: 28px;
+            padding: 16px 32px 24px 32px;
+            flex-shrink: 0;
+            border-top: 1px solid var(--border-color);
         }
 
         .list-item {
@@ -779,10 +802,13 @@
         .week-day-card {
             background: white;
             border-radius: 16px;
-            padding: 20px;
+            padding: 16px;
             box-shadow: var(--shadow);
             border: 1px solid var(--border-color);
-            min-height: 250px;
+            min-height: 200px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
         }
 
         .week-day-card.today {
@@ -806,7 +832,9 @@
         .week-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 16px;
+            gap: 12px;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .quick-add-actions {
@@ -1041,22 +1069,24 @@
                 <button class="modal-close" onclick="closeModal('subject')">×</button>
             </div>
             <form id="subjectForm">
-                <input type="hidden" id="subjectId">
-                <div class="form-group">
-                    <label class="form-label">科目名称</label>
-                    <input type="text" class="form-input" id="subjectName" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">章节总数</label>
-                    <input type="number" class="form-input" id="subjectChapters" min="1" value="1">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">已完成章节</label>
-                    <input type="number" class="form-input" id="subjectCompleted" min="0" value="0">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">备注</label>
-                    <textarea class="form-input form-textarea" id="subjectNote"></textarea>
+                <div class="modal-body">
+                    <input type="hidden" id="subjectId">
+                    <div class="form-group">
+                        <label class="form-label">科目名称</label>
+                        <input type="text" class="form-input" id="subjectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">章节总数</label>
+                        <input type="number" class="form-input" id="subjectChapters" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">已完成章节</label>
+                        <input type="number" class="form-input" id="subjectCompleted" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input form-textarea" id="subjectNote"></textarea>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('subject')">取消</button>
@@ -1073,50 +1103,52 @@
                 <button class="modal-close" onclick="closeModal('plan')">×</button>
             </div>
             <form id="planForm">
-                <input type="hidden" id="planId">
-                <div class="form-group">
-                    <label class="form-label">计划标题</label>
-                    <input type="text" class="form-input" id="planTitle" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">计划类型</label>
-                    <select class="form-input form-select" id="planType">
-                        <option value="daily">日计划</option>
-                        <option value="weekly">周计划</option>
-                        <option value="recurring">重复计划</option>
-                    </select>
-                </div>
-                <div class="form-group" id="planGroupSection" style="display: none;">
-                    <label class="form-label">计划组</label>
-                    <select class="form-input form-select" id="planGroup">
-                        <option value="">无</option>
-                    </select>
-                    <button type="button" class="btn btn-secondary" style="margin-top: 10px; width: 100%;" onclick="openModal('planGroup')">+ 创建新计划组</button>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">日期</label>
-                    <input type="date" class="form-input" id="planDate">
-                </div>
-                <div class="form-group" id="recurringOptions" style="display: none;">
-                    <label class="form-label">重复周期</label>
-                    <select class="form-input form-select" id="planRecurrence">
-                        <option value="daily">每天</option>
-                        <option value="weekly">每周</option>
-                        <option value="weekday">工作日</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">关联科目</label>
-                    <select class="form-input form-select" id="planSubject"></select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">计划内容</label>
-                    <textarea class="form-input form-textarea" id="planContent" required></textarea>
-                </div>
-                <div class="form-group">
-                    <div class="checkbox-wrapper">
-                        <input type="checkbox" id="planCompleted">
-                        <label for="planCompleted" class="form-label" style="margin-bottom: 0;">已完成</label>
+                <div class="modal-body">
+                    <input type="hidden" id="planId">
+                    <div class="form-group">
+                        <label class="form-label">计划标题</label>
+                        <input type="text" class="form-input" id="planTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">计划类型</label>
+                        <select class="form-input form-select" id="planType">
+                            <option value="weekly">周计划</option>
+                            <option value="daily">日计划</option>
+                            <option value="recurring">重复计划</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="planGroupSection" style="display: none;">
+                        <label class="form-label">计划组</label>
+                        <select class="form-input form-select" id="planGroup">
+                            <option value="">无</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary" style="margin-top: 10px; width: 100%;" onclick="openModal('planGroup')">+ 创建新计划组</button>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">日期</label>
+                        <input type="date" class="form-input" id="planDate">
+                    </div>
+                    <div class="form-group" id="recurringOptions" style="display: none;">
+                        <label class="form-label">重复周期</label>
+                        <select class="form-input form-select" id="planRecurrence">
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="weekday">工作日</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">关联科目</label>
+                        <select class="form-input form-select" id="planSubject"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">计划内容</label>
+                        <textarea class="form-input form-textarea" id="planContent" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="planCompleted">
+                            <label for="planCompleted" class="form-label" style="margin-bottom: 0;">已完成</label>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -1134,22 +1166,24 @@
                 <button class="modal-close" onclick="closeModal('planGroup')">×</button>
             </div>
             <form id="planGroupForm">
-                <input type="hidden" id="planGroupId">
-                <div class="form-group">
-                    <label class="form-label">计划组名称</label>
-                    <input type="text" class="form-input" id="planGroupName" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">描述</label>
-                    <textarea class="form-input form-textarea" id="planGroupDesc"></textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">重复规则</label>
-                    <select class="form-input form-select" id="planGroupRecurrence">
-                        <option value="weekly">每周重复</option>
-                        <option value="biweekly">每两周重复</option>
-                        <option value="monthly">每月重复</option>
-                    </select>
+                <div class="modal-body">
+                    <input type="hidden" id="planGroupId">
+                    <div class="form-group">
+                        <label class="form-label">计划组名称</label>
+                        <input type="text" class="form-input" id="planGroupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">描述</label>
+                        <textarea class="form-input form-textarea" id="planGroupDesc"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">重复规则</label>
+                        <select class="form-input form-select" id="planGroupRecurrence">
+                            <option value="weekly">每周重复</option>
+                            <option value="biweekly">每两周重复</option>
+                            <option value="monthly">每月重复</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('planGroup')">取消</button>
@@ -1166,36 +1200,38 @@
                 <button class="modal-close" onclick="closeModal('task')">×</button>
             </div>
             <form id="taskForm">
-                <input type="hidden" id="taskId">
-                <div class="form-group">
-                    <label class="form-label">题目描述</label>
-                    <input type="text" class="form-input" id="taskTitle" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">所属科目</label>
-                    <select class="form-input form-select" id="taskSubject"></select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">难度</label>
-                    <select class="form-input form-select" id="taskDifficulty">
-                        <option value="easy">简单</option>
-                        <option value="medium">中等</option>
-                        <option value="hard">困难</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">完成日期</label>
-                    <input type="date" class="form-input" id="taskDate">
-                </div>
-                <div class="form-group">
-                    <div class="checkbox-wrapper">
-                        <input type="checkbox" id="taskCompleted">
-                        <label for="taskCompleted" class="form-label" style="margin-bottom: 0;">已完成</label>
+                <div class="modal-body">
+                    <input type="hidden" id="taskId">
+                    <div class="form-group">
+                        <label class="form-label">题目描述</label>
+                        <input type="text" class="form-input" id="taskTitle" required>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">笔记</label>
-                    <textarea class="form-input form-textarea" id="taskNote"></textarea>
+                    <div class="form-group">
+                        <label class="form-label">所属科目</label>
+                        <select class="form-input form-select" id="taskSubject"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">难度</label>
+                        <select class="form-input form-select" id="taskDifficulty">
+                            <option value="easy">简单</option>
+                            <option value="medium">中等</option>
+                            <option value="hard">困难</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">完成日期</label>
+                        <input type="date" class="form-input" id="taskDate">
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="taskCompleted">
+                            <label for="taskCompleted" class="form-label" style="margin-bottom: 0;">已完成</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">笔记</label>
+                        <textarea class="form-input form-textarea" id="taskNote"></textarea>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('task')">取消</button>
@@ -1211,7 +1247,17 @@
                 <h3 id="dayDetailTitle">日期详情</h3>
                 <button class="modal-close" onclick="closeModal('dayDetail')">×</button>
             </div>
-            <div id="dayDetailContent" class="day-detail-content"></div>
+            <div class="modal-body">
+                <div id="dayDetailContent" class="day-detail-content"></div>
+            </div>
+            <div class="modal-footer" id="dayDetailFooter">
+                <button class="btn btn-primary" onclick="closeModal('dayDetail'); openModal('plan')">
+                    <span>+</span> 添加计划
+                </button>
+                <button class="btn btn-primary" onclick="closeModal('dayDetail'); openModal('task')">
+                    <span>+</span> 添加题目
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1373,6 +1419,9 @@
                     document.getElementById('subjectChapters').value = 1;
                     document.getElementById('subjectCompleted').value = 0;
                 }
+                setTimeout(() => {
+                    document.getElementById('subjectName').focus();
+                }, 100);
             } else if (type === 'plan') {
                 updateSubjectSelects();
                 updatePlanGroupSelect();
@@ -1393,7 +1442,7 @@
                     document.getElementById('planModalTitle').textContent = '添加计划';
                     document.getElementById('planForm').reset();
                     document.getElementById('planId').value = '';
-                    document.getElementById('planType').value = 'daily';
+                    document.getElementById('planType').value = 'weekly';
                     document.getElementById('recurringOptions').style.display = 'none';
                     document.getElementById('planGroupSection').style.display = 'none';
                     if (selectedDate) {
@@ -1402,6 +1451,9 @@
                         document.getElementById('planDate').value = formatDateForInput(new Date());
                     }
                 }
+                setTimeout(() => {
+                    document.getElementById('planTitle').focus();
+                }, 100);
             } else if (type === 'task') {
                 updateSubjectSelects();
                 if (data) {
@@ -1424,6 +1476,23 @@
                         document.getElementById('taskDate').value = formatDateForInput(new Date());
                     }
                 }
+                setTimeout(() => {
+                    document.getElementById('taskTitle').focus();
+                }, 100);
+            } else if (type === 'planGroup') {
+                if (data) {
+                    document.getElementById('planGroupId').value = data.id;
+                    document.getElementById('planGroupName').value = data.name;
+                    document.getElementById('planGroupDesc').value = data.description || '';
+                    document.getElementById('planGroupRecurrence').value = data.recurrence || 'weekly';
+                } else {
+                    document.getElementById('planGroupForm').reset();
+                    document.getElementById('planGroupId').value = '';
+                    document.getElementById('planGroupRecurrence').value = 'weekly';
+                }
+                setTimeout(() => {
+                    document.getElementById('planGroupName').focus();
+                }, 100);
             } else if (type === 'dayDetail') {
                 const date = data || new Date();
                 selectedDate = date;
@@ -1597,6 +1666,9 @@
                 saveData();
                 renderPlans();
                 renderCalendar();
+                if (selectedDate) {
+                    renderDayDetail(selectedDate);
+                }
             }
         }
 
@@ -1749,6 +1821,9 @@
                 saveData();
                 renderTasks();
                 renderCalendar();
+                if (selectedDate) {
+                    renderDayDetail(selectedDate);
+                }
             }
         }
 
@@ -1903,10 +1978,12 @@
             const dayEl = document.createElement('div');
             const today = new Date();
             today.setHours(0, 0, 0, 0);
+            const checkDate = new Date(date);
+            checkDate.setHours(0, 0, 0, 0);
             const dateStr = formatDateForInput(date);
             
             dayEl.className = 'week-day-card';
-            if (date.getTime() === today.getTime()) dayEl.classList.add('today');
+            if (checkDate.getTime() === today.getTime()) dayEl.classList.add('today');
             
             const events = getEventsForDate(date);
             
@@ -2045,15 +2122,6 @@
                             </div>
                         </div>
                     `).join('')}
-                </div>
-                
-                <div class="quick-add-actions">
-                    <button class="btn btn-primary" onclick="closeModal('dayDetail'); openModal('plan')">
-                        <span>+</span> 添加计划
-                    </button>
-                    <button class="btn btn-primary" onclick="closeModal('dayDetail'); openModal('task')">
-                        <span>+</span> 添加题目
-                    </button>
                 </div>
             `;
         }
