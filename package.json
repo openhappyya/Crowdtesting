@@ -1,0 +1,29 @@
+{
+  "name": "study-plan-manager",
+  "version": "1.0.0",
+  "description": "期末复习进度管理桌面应用",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.9.1",
+    "extract-zip": "^2.0.1",
+    "yauzl": "^3.3.0"
+  },
+  "build": {
+    "appId": "com.study.plan",
+    "productName": "期末复习计划管理",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    }
+  }
+}
