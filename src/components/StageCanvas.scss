@@ -1,0 +1,12 @@
+.stage-container {
+  perspective: 1000px;
+}
+
+.stage-canvas {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease;
+}
+
+.stage-floor {
+  transform-style: preserve-3d;
+}
