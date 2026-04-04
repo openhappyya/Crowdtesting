@@ -1,0 +1,127 @@
+<div class="budget-container">
+  <div class="budget-header">
+    <div class="header-title">
+      <span class="header-icon">💰</span>
+      <h3>预算仪表盘</h3>
+    </div>
+    <div class="currency-selector">
+      <span class="selector-label">货币:</span>
+      <div class="currency-buttons">
+        @for (currency of currencies; track currency) {
+          <button
+            class="currency-btn"
+            [class.active]="selectedCurrency() === currency"
+            (click)="switchCurrency(currency)"
+          >
+            <span class="currency-symbol">{{ currencySymbols[currency] }}</span>
+            <span class="currency-code">{{ currency }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="budget-content">
+    <div class="total-budget-card">
+      <div class="card-label">总预算</div>
+      <div class="card-value">{{ formatCurrency(totalBudget()) }}</div>
+      <div class="card-subtitle">
+        {{ currencyNames[selectedCurrency()] }}
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <div class="ring-chart-container">
+        <div class="ring-chart">
+          <svg viewBox="0 0 100 100" class="chart-svg">
+            @if (nonZeroCategories.length === 0) {
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="var(--border-light)"
+                stroke-width="16"
+              />
+            } @else {
+              @for (segment of ringSegments; track segment.category) {
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  [attr.stroke]="categoryColors[segment.category]"
+                  stroke-width="16"
+                  [attr.stroke-dasharray]="getStrokeDasharray(segment.percentage)"
+                  [attr.stroke-dashoffset]="getStrokeDashoffset(segment.offset)"
+                  stroke-linecap="round"
+                  class="chart-segment"
+                />
+              }
+            }
+          </svg>
+          <div class="chart-center">
+            <div class="center-icon">📊</div>
+            <div class="center-label">开支占比</div>
+          </div>
+        </div>
+
+        <div class="chart-legend">
+          @for (item of nonZeroCategories; track item.category) {
+            <div class="legend-item">
+              <span 
+                class="legend-color"
+                [style.background]="categoryColors[item.category]"
+              ></span>
+              <div class="legend-info">
+                <span class="legend-name">{{ categoryNames[item.category] }}</span>
+                <span class="legend-percentage">{{ item.percentage }}%</span>
+              </div>
+              <span class="legend-amount">{{ formatCurrency(item.amount) }}</span>
+            </div>
+          }
+          @if (nonZeroCategories.length === 0) {
+            <div class="empty-legend">
+              <span class="empty-icon">📭</span>
+              <span class="empty-text">暂无开支数据</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="category-list">
+      <div class="list-header">
+        <span class="list-title">分类明细</span>
+      </div>
+      <div class="list-items">
+        @for (category of categories; track category) {
+          <div class="category-item">
+            <div class="category-left">
+              <span 
+                class="category-icon"
+                [style.background]="categoryColors[category] + '20'"
+              >
+                {{ categoryIcons[category] }}
+              </span>
+              <div class="category-info">
+                <span class="category-name">{{ categoryNames[category] }}</span>
+                <div class="category-bar">
+                  <div 
+                    class="bar-fill"
+                    [style.width.%]="getCategoryPercentage(category)"
+                    [style.background]="categoryColors[category]"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div class="category-right">
+              <span class="category-amount">{{ formatCurrency(budgetByCategory()[category]) }}</span>
+              <span class="category-percent">{{ getCategoryPercentage(category) }}%</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

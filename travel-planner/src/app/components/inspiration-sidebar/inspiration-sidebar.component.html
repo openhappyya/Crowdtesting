@@ -1,0 +1,161 @@
+<div class="sidebar-container">
+  <div class="sidebar-header">
+    <div class="header-title">
+      <span class="header-icon">💡</span>
+      <h3>灵感池</h3>
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="openAddForm()">
+      <span>+</span> 添加
+    </button>
+  </div>
+
+  @if (isAddingItem()) {
+    <div class="form-container">
+      <div class="form-header">
+        <h4>{{ editingItem() ? '编辑项目' : '添加新项目' }}</h4>
+        <button class="btn-close" (click)="closeForm()">×</button>
+      </div>
+      <form [formGroup]="itemForm" (ngSubmit)="submitForm()" class="item-form">
+        <div class="form-group">
+          <label class="form-label">名称 *</label>
+          <input 
+            type="text" 
+            formControlName="name" 
+            class="form-input"
+            placeholder="例如：伏见稻荷大社"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <textarea 
+            formControlName="notes" 
+            class="form-textarea"
+            placeholder="添加一些备注信息..."
+            rows="2"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">预计耗时（分钟）</label>
+            <input 
+              type="number" 
+              formControlName="durationMinutes" 
+              class="form-input"
+              min="15"
+              max="480"
+              step="15"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">预估费用</label>
+            <div class="input-with-symbol">
+              <span class="currency-symbol">{{ getCurrencySymbol() }}</span>
+              <input 
+                type="number" 
+                formControlName="estimatedCost" 
+                class="form-input"
+                min="0"
+                step="1"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">分类</label>
+          <div class="category-grid">
+            @for (category of categories; track category) {
+              <button
+                type="button"
+                class="category-btn"
+                [class.active]="itemForm.get('expenseCategory')?.value === category"
+                (click)="itemForm.get('expenseCategory')?.setValue(category)"
+                [style.--category-color]="categoryColors[category]"
+              >
+                <span class="category-icon">{{ categoryIcons[category] }}</span>
+                <span class="category-name">{{ categoryNames[category] }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">
+            取消
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="itemForm.invalid">
+            {{ editingItem() ? '保存' : '添加' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="inspiration-list" cdkDropList>
+    @if (inspirationPool().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">✨</div>
+        <p>暂无灵感项目</p>
+        <p class="empty-hint">点击上方"添加"按钮开始规划你的行程</p>
+      </div>
+    } @else {
+      @for (item of inspirationPool(); track item.id) {
+        <div 
+          class="inspiration-card"
+          cdkDrag
+          [cdkDragData]="{ item, source: 'inspiration' }"
+        >
+          <div class="card-header-row">
+            <div class="card-icon" [style.background]="item.color + '20'">
+              {{ item.icon }}
+            </div>
+            <div class="card-title-group">
+              <h4 class="card-title">{{ item.name }}</h4>
+              <span class="card-category" [style.background]="item.color + '20'" [style.color]="item.color">
+                {{ categoryNames[item.expenseCategory] }}
+              </span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn edit" (click)="openEditForm(item)" title="编辑">
+                ✏️
+              </button>
+              <button class="action-btn delete" (click)="removeItem(item.id)" title="删除">
+                🗑️
+              </button>
+            </div>
+          </div>
+
+          @if (item.notes) {
+            <p class="card-notes">{{ item.notes }}</p>
+          }
+
+          <div class="card-footer-row">
+            <div class="card-meta">
+              <span class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                {{ formatDuration(item.durationMinutes) }}
+              </span>
+              @if (item.estimatedCost > 0) {
+                <span class="meta-item">
+                  <span class="meta-icon">💰</span>
+                  {{ getCurrencySymbol() }}{{ convertCost(item.estimatedCost) }}
+                </span>
+              }
+            </div>
+            <div class="drag-hint" cdkDragHandle>
+              <span>⋮⋮</span>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="sidebar-tip">
+    <span class="tip-icon">💡</span>
+    <span class="tip-text">拖拽卡片到右侧看板来安排行程</span>
+  </div>
+</div>

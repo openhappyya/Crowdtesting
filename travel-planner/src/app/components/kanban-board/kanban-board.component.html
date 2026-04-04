@@ -1,0 +1,253 @@
+<div class="kanban-container">
+  <div class="kanban-header">
+    @if (!isEditingTitle()) {
+      <div class="title-section" (click)="startEditTitle()">
+        <h1 class="trip-title">{{ title() }}</h1>
+        @if (description()) {
+          <p class="trip-description">{{ description() }}</p>
+        }
+        <span class="edit-hint">✏️ 点击编辑</span>
+      </div>
+    } @else {
+      <form [formGroup]="titleForm" class="title-edit-form">
+        <div class="form-group">
+          <input 
+            type="text" 
+            formControlName="title" 
+            class="form-input title-input"
+            placeholder="行程标题"
+          >
+        </div>
+        <div class="form-group">
+          <input 
+            type="text" 
+            formControlName="description" 
+            class="form-input desc-input"
+            placeholder="行程描述（可选）"
+          >
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEditTitle()">
+            取消
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="saveTitle()">
+            保存
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="header-actions">
+      <span class="day-count">
+        <span class="count-icon">📅</span>
+        {{ days().length }} 天行程
+      </span>
+      <button class="btn btn-secondary btn-sm" (click)="addDay()">
+        <span>+</span> 添加天数
+      </button>
+    </div>
+  </div>
+
+  <div class="kanban-scroll">
+    <div class="kanban-columns">
+      @for (day of days(); track day.dayIndex) {
+        <div class="kanban-column">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="day-badge">{{ day.dayIndex + 1 }}</span>
+              <div class="day-info">
+                <h4 class="day-name">{{ day.title.split(' - ')[1] || 'Day ' + (day.dayIndex + 1) }}</h4>
+                <span class="day-date">{{ day.date }}</span>
+              </div>
+            </div>
+            @if (days().length > 1) {
+              <button 
+                class="btn-remove-day" 
+                (click)="removeDay(day.dayIndex)"
+                title="删除这一天"
+              >
+                ×
+              </button>
+            }
+          </div>
+
+          <div 
+            class="column-content"
+            cdkDropList
+            [id]="'day-' + day.dayIndex"
+            [cdkDropListData]="getDayItems(day)"
+            [cdkDropListConnectedTo]="connectedDropLists"
+            (cdkDropListDropped)="drop($event, day.dayIndex)"
+          >
+            @if (getDayItems(day).length === 0) {
+              <div class="empty-column">
+                <div class="empty-icon">📌</div>
+                <p>拖拽行程到这里</p>
+              </div>
+            } @else {
+              @for (item of getDayItems(day); track item.id) {
+                <div 
+                  class="schedule-card"
+                  cdkDrag
+                  [cdkDragData]="item"
+                  [style.--card-color]="item.color"
+                >
+                  <div class="card-time">
+                    <span class="start-time">{{ formatTime(item.startTimeMinutes) }}</span>
+                    <span class="duration">{{ formatDuration(item.durationMinutes) }}</span>
+                  </div>
+
+                  <div class="card-content">
+                    <div class="card-header-row">
+                      <div class="card-icon" [style.background]="item.color + '20'">
+                        {{ item.icon }}
+                      </div>
+                      <div class="card-title-group">
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        <span class="card-category" [style.background]="item.color + '20'" [style.color]="item.color">
+                          {{ categoryNames[item.expenseCategory] }}
+                        </span>
+                      </div>
+                    </div>
+
+                    @if (item.notes) {
+                      <p class="card-notes">{{ item.notes }}</p>
+                    }
+
+                    <div class="card-footer">
+                      @if (item.estimatedCost > 0) {
+                        <span class="cost-badge">
+                          <span class="cost-icon">💰</span>
+                          {{ getCurrencySymbol() }}{{ convertCost(item.estimatedCost) }}
+                        </span>
+                      }
+                      <div class="card-actions">
+                        <button class="action-btn" (click)="openEditForm(item)" title="编辑">
+                          ✏️
+                        </button>
+                        <button class="action-btn" (click)="removeItem(item)" title="移回灵感池">
+                          ↩️
+                        </button>
+                        <button class="action-btn delete" (click)="deleteItem(item)" title="删除">
+                          🗑️
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="drag-handle" cdkDragHandle>
+                    <span>⋮⋮</span>
+                  </div>
+                </div>
+              }
+
+              @for (gap of getGapsForDay(day.dayIndex); track gap.start) {
+                @if (gap.duration >= 30) {
+                  <div class="gap-placeholder" [style.height.px]="gap.duration * 0.5">
+                    <div class="gap-content">
+                      <span class="gap-icon">⏳</span>
+                      <span class="gap-text">空余 {{ formatDuration(gap.duration) }}</span>
+                      <span class="gap-hint">可添加备注或交通</span>
+                    </div>
+                  </div>
+                }
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+@if (editingItem()) {
+  <div class="modal-overlay" (click)="closeEditForm()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>编辑行程</h3>
+        <button class="btn-close" (click)="closeEditForm()">×</button>
+      </div>
+
+      <form [formGroup]="itemForm" (ngSubmit)="submitEditForm()" class="modal-body">
+        <div class="form-group">
+          <label class="form-label">名称 *</label>
+          <input 
+            type="text" 
+            formControlName="name" 
+            class="form-input"
+            placeholder="行程名称"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <textarea 
+            formControlName="notes" 
+            class="form-textarea"
+            placeholder="添加备注..."
+            rows="2"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">开始时间</label>
+            <input 
+              type="time" 
+              formControlName="startTimeMinutes"
+              class="form-input"
+              [value]="formatTimeForInput(itemForm.get('startTimeMinutes')?.value)"
+              (change)="updateStartTimeFromTimeInput($event)"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">预计耗时（分钟）</label>
+            <input 
+              type="number" 
+              formControlName="durationMinutes" 
+              class="form-input"
+              min="15"
+              max="480"
+              step="15"
+            >
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">预估费用</label>
+            <div class="input-with-symbol">
+              <span class="currency-symbol">{{ getCurrencySymbol() }}</span>
+              <input 
+                type="number" 
+                formControlName="estimatedCost" 
+                class="form-input"
+                min="0"
+                step="1"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">分类</label>
+            <select formControlName="expenseCategory" class="form-select">
+              @for (category of categories; track category) {
+                <option [value]="category">{{ categoryNames[category] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeEditForm()">
+          取消
+        </button>
+        <button type="button" class="btn btn-primary" (click)="submitEditForm()" [disabled]="itemForm.invalid">
+          保存
+        </button>
+      </div>
+    </div>
+  </div>
+}

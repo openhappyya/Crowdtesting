@@ -1,0 +1,118 @@
+<div class="poster-container">
+  <div class="poster-header">
+    <div class="header-title">
+      <span class="header-icon">🖼️</span>
+      <h3>海报生成</h3>
+    </div>
+    <div class="template-selector">
+      <span class="selector-label">选择模板:</span>
+      <div class="template-buttons">
+        @for (template of templates; track template.id) {
+          <button
+            class="template-btn"
+            [class.active]="selectedTemplate() === template.id"
+            (click)="selectTemplate(template.id)"
+          >
+            <span class="template-icon">{{ template.icon }}</span>
+            <span class="template-name">{{ template.name }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="poster-content">
+    <div class="poster-preview">
+      <div class="preview-label">预览</div>
+      
+      <div class="poster-wrapper">
+        <div 
+          #posterContainer
+          class="poster"
+          [class.template-modern]="selectedTemplate() === 'modern'"
+          [class.template-elegant]="selectedTemplate() === 'elegant'"
+          [class.template-adventure]="selectedTemplate() === 'adventure'"
+        >
+          <div class="poster-header-section">
+            <div class="poster-title">{{ title() }}</div>
+            @if (description()) {
+              <div class="poster-subtitle">{{ description() }}</div>
+            }
+            <div class="poster-meta">
+              <span class="meta-item">
+                <span class="meta-icon">📅</span>
+                {{ days().length }} 天行程
+              </span>
+              <span class="meta-item">
+                <span class="meta-icon">💰</span>
+                预算 {{ formatCurrency(totalBudget()) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="poster-body">
+            @for (day of days(); track day.dayIndex) {
+              <div class="day-section">
+                <div class="day-header">
+                  <span class="day-badge">Day {{ day.dayIndex + 1 }}</span>
+                  <span class="day-date">{{ day.date }}</span>
+                </div>
+                <div class="day-items">
+                  @for (item of getSortedItems(day); track item.id) {
+                    <div class="item-card" [style.--item-color]="item.color">
+                      <div class="item-time">
+                        <span class="time">{{ formatTime(item.startTimeMinutes) }}</span>
+                        <span class="duration">{{ formatDuration(item.durationMinutes) }}</span>
+                      </div>
+                      <div class="item-content">
+                        <div class="item-icon" [style.background]="item.color + '20'">
+                          {{ item.icon }}
+                        </div>
+                        <div class="item-info">
+                          <span class="item-name">{{ item.name }}</span>
+                          @if (item.notes) {
+                            <span class="item-notes">{{ item.notes }}</span>
+                          }
+                        </div>
+                        @if (item.estimatedCost > 0) {
+                          <span class="item-cost">{{ formatCurrency(item.estimatedCost) }}</span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="poster-footer">
+            <div class="footer-content">
+              <span class="footer-icon">✈️</span>
+              <span class="footer-text">旅行规划由 Travel Planner 生成</span>
+            </div>
+            <div class="footer-qr">
+              <span class="qr-placeholder">📱</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="poster-actions">
+      <button 
+        class="btn btn-primary btn-lg generate-btn"
+        (click)="generatePoster()"
+        [disabled]="isGenerating()"
+      >
+        @if (isGenerating()) {
+          <span class="loading-spinner"></span>
+          生成中...
+        } @else {
+          <span>📥</span>
+          下载海报
+        }
+      </button>
+      <p class="action-hint">点击按钮将当前行程生成为精美海报图片</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,111 @@
+<div class="timeline-container">
+  <div class="timeline-header">
+    <div class="header-title">
+      <span class="header-icon">📊</span>
+      <h3>时间轴视图</h3>
+    </div>
+    <div class="day-selector">
+      @for (day of days(); track day.dayIndex) {
+        <button
+          class="day-btn"
+          [class.active]="selectedDayIndex() === day.dayIndex"
+          (click)="selectDay(day.dayIndex)"
+        >
+          <span class="day-number">Day {{ day.dayIndex + 1 }}</span>
+          <span class="day-date">{{ day.date }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="timeline-content">
+    <div class="time-axis">
+      @for (hour of timeSlots; track hour) {
+        <div class="time-marker" [class.is-even]="hour % 2 === 0">
+          <span class="time-label">{{ hour.toString().padStart(2, '0') }}:00</span>
+        </div>
+      }
+    </div>
+
+    <div class="timeline-track">
+      <div class="track-grid">
+        @for (hour of timeSlots; track hour) {
+          <div class="grid-line" [class.is-even]="hour % 2 === 0"></div>
+        }
+      </div>
+
+      @for (gap of gaps; track gap.start) {
+        @if (gap.duration >= 30) {
+          <div 
+            class="gap-placeholder"
+            [style.top.%]="getGapTop(gap)"
+            [style.height.%]="getGapHeight(gap)"
+          >
+            <div class="gap-content">
+              <span class="gap-icon">⏳</span>
+              <span class="gap-text">空余 {{ formatDuration(gap.duration) }}</span>
+              <span class="gap-hint">{{ formatTime(gap.start) }} - {{ formatTime(gap.end) }}</span>
+              <div class="gap-actions">
+                <button class="gap-action-btn">
+                  <span>📝</span> 添加备注
+                </button>
+                <button class="gap-action-btn">
+                  <span>🚗</span> 建议交通
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+
+      @for (item of sortedItems; track item.id) {
+        <div 
+          class="timeline-item"
+          [style.top.%]="getItemTop(item)"
+          [style.height.%]="getItemHeight(item)"
+          [style.--item-color]="item.color"
+        >
+          <div class="item-header">
+            <div class="item-time">
+              <span class="start-time">{{ formatTime(item.startTimeMinutes) }}</span>
+              <span class="duration">{{ formatDuration(item.durationMinutes) }}</span>
+            </div>
+            <div class="item-icon" [style.background]="item.color + '20'">
+              {{ item.icon }}
+            </div>
+          </div>
+
+          <div class="item-body">
+            <h4 class="item-title">{{ item.name }}</h4>
+            @if (item.notes) {
+              <p class="item-notes">{{ item.notes }}</p>
+            }
+          </div>
+
+          <div class="item-footer">
+            <span class="item-category" [style.background]="item.color + '20'" [style.color]="item.color">
+              {{ categoryNames[item.expenseCategory] }}
+            </span>
+            @if (item.estimatedCost > 0) {
+              <span class="item-cost">
+                {{ getCurrencySymbol() }}{{ convertCost(item.estimatedCost) }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="timeline-legend">
+    <div class="legend-title">图例</div>
+    <div class="legend-items">
+      @for (category of ['accommodation', 'food', 'transport', 'ticket', 'shopping', 'other']; track category) {
+        <div class="legend-item">
+          <span class="legend-color" [style.background]="categoryColors[category]"></span>
+          <span class="legend-label">{{ categoryNames[category] }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

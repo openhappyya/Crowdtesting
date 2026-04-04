@@ -1,0 +1,134 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" (click)="toggleSidebar()" title="切换侧边栏">
+        <span>☰</span>
+      </button>
+      <div class="app-logo">
+        <span class="logo-icon">✈️</span>
+        <span class="logo-text">Travel Planner</span>
+      </div>
+    </div>
+
+    <nav class="view-nav">
+      @for (view of views; track view.id) {
+        <button
+          class="nav-btn"
+          [class.active]="currentView() === view.id"
+          (click)="switchView(view.id)"
+        >
+          <span class="nav-icon">{{ view.icon }}</span>
+          <span class="nav-label">{{ view.name }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="header-right">
+      <div class="currency-selector">
+        @for (currency of currencies; track currency) {
+          <button
+            class="currency-btn"
+            [class.active]="selectedCurrency() === currency"
+            (click)="switchCurrency(currency)"
+            title="{{ currencyNames[currency] }}"
+          >
+            {{ currency }}
+          </button>
+        }
+      </div>
+
+      <div class="budget-display">
+        <span class="budget-label">总预算:</span>
+        <span class="budget-value">{{ formatCurrency(totalBudget()) }}</span>
+      </div>
+
+      <div class="action-buttons">
+        <button class="action-btn" (click)="exportData()" [disabled]="isExporting()" title="导出JSON">
+          @if (isExporting()) {
+            <span class="loading-spinner"></span>
+          } @else {
+            <span>📤</span>
+          }
+          导出
+        </button>
+        <button class="action-btn" (click)="openImportModal()" title="导入JSON">
+          <span>📥</span>
+          导入
+        </button>
+        <button class="action-btn secondary" (click)="resetToSample()" title="重置为示例数据">
+          <span>🔄</span>
+          重置
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    @if (showSidebar() && currentView() !== 'poster') {
+      <aside class="app-sidebar">
+        <app-inspiration-sidebar />
+      </aside>
+    }
+
+    <div class="main-content">
+      @switch (currentView()) {
+        @case ('kanban') {
+          <app-kanban-board />
+        }
+        @case ('timeline') {
+          <app-timeline-view />
+        }
+        @case ('budget') {
+          <app-budget-dashboard />
+        }
+        @case ('poster') {
+          <app-poster-generator />
+        }
+      }
+    </div>
+  </main>
+</div>
+
+<input 
+  #fileInput
+  type="file"
+  accept=".json"
+  style="display: none;"
+  (change)="handleFileSelect($event)"
+>
+
+@if (showImportModal()) {
+  <div class="modal-overlay" (click)="closeImportModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>导入行程规划</h3>
+        <button class="btn-close" (click)="closeImportModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="import-content">
+          <div class="import-icon">📁</div>
+          <p class="import-text">选择一个JSON文件来导入行程规划数据</p>
+          
+          <button class="btn btn-primary select-file-btn" (click)="triggerFileInput()">
+            <span>📎</span>
+            选择文件
+          </button>
+
+          @if (importError()) {
+            <div class="error-message">
+              <span class="error-icon">⚠️</span>
+              {{ importError() }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeImportModal()">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
+}
