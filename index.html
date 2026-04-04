@@ -927,7 +927,7 @@
   </div>
 
   <div class="modal-overlay" id="editPlanModal">
-    <div class="modal" style="width: 600px;">
+    <div class="modal" style="width: 700px;">
       <div class="modal-header">
         <h3 class="modal-title">编辑计划组</h3>
         <button class="modal-close" onclick="closeModal('editPlanModal')">×</button>
@@ -935,6 +935,15 @@
       <h4 style="margin-bottom: 16px; font-weight: 600;" id="editPlanName"></h4>
       
       <div class="form-group">
+        <label class="form-label">从现有任务快速添加</label>
+        <div style="max-height: 150px; overflow-y: auto; border: 2px solid #e2e8f0; border-radius: 10px; padding: 8px;" id="existingTasksList"></div>
+        <button class="btn btn-secondary" style="margin-top: 12px;" onclick="addSelectedTasksToPlan()">添加选中的任务</button>
+      </div>
+      
+      <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+      
+      <div class="form-group">
+        <label class="form-label">手动添加任务</label>
         <div style="display: flex; gap: 12px; margin-bottom: 12px;">
           <input type="text" class="form-input" id="planTaskTitle" placeholder="输入任务名称" style="flex: 1;">
           <select class="form-select" id="planTaskSubject" style="width: 150px;"></select>
@@ -942,7 +951,7 @@
         </div>
       </div>
       
-      <div style="max-height: 300px; overflow-y: auto;" id="planTasksList"></div>
+      <div style="max-height: 200px; overflow-y: auto;" id="planTasksList"></div>
       
       <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
       

@@ -198,6 +198,7 @@ function renderTaskItem(task) {
           ${task.completed ? `<span class="task-badge badge-completed">已完成</span>` : ''}
         </div>
       </div>
+      ${!task.completed ? `<button class="btn btn-secondary" style="padding: 8px;" onclick="editTask('${task.id}')">编辑</button>` : ''}
       <button class="btn btn-danger" style="padding: 8px;" onclick="deleteTask('${task.id}')">删除</button>
     </div>
   `;
@@ -286,6 +287,14 @@ function selectDay(dateStr) {
   renderDayDetails();
 }
 
+function isPastDate(dateStr) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const selectedDate = new Date(dateStr);
+  selectedDate.setHours(0, 0, 0, 0);
+  return selectedDate < today;
+}
+
 function renderDayDetails() {
   const titleEl = document.getElementById('selectedDayTitle');
   const contentEl = document.getElementById('dayDetailsContent');
@@ -295,6 +304,7 @@ function renderDayDetails() {
   const dayTasks = appData.tasks.filter(t => t.date === selectedDate);
   const plannedTasks = dayTasks.filter(t => !t.completed);
   const completedTasks = dayTasks.filter(t => t.completed);
+  const isPast = isPastDate(selectedDate);
 
   contentEl.innerHTML = `
     <div style="margin-bottom: 24px;">
@@ -311,7 +321,13 @@ function renderDayDetails() {
       ` : completedTasks.map(task => renderTaskItem(task)).join('')}
     </div>
     
-    <button class="btn btn-primary" onclick="openTaskModalForDate('${selectedDate}')">+ 添加当日任务</button>
+    ${isPast ? `
+      <p style="color: #dc2626; text-align: center; padding: 12px; background: #fee2e2; border-radius: 10px;">
+        ⚠️ 该日期已过去，无法添加新任务
+      </p>
+    ` : `
+      <button class="btn btn-primary" onclick="openTaskModalForDate('${selectedDate}')">+ 添加当日任务</button>
+    `}
   `;
 }
 
@@ -408,6 +424,26 @@ function openTaskModalForDate(dateStr) {
   document.getElementById('taskDate').value = dateStr;
 }
 
+function editTask(id) {
+  const task = appData.tasks.find(t => t.id === id);
+  if (task.completed) {
+    alert('已完成的任务不可修改');
+    return;
+  }
+  
+  editingTaskId = id;
+  document.getElementById('taskTitle').value = task.title;
+  document.getElementById('taskDate').value = task.date;
+  document.getElementById('taskQuestions').value = task.questions || 1;
+  document.getElementById('taskReminder').value = task.reminderTime || '';
+  
+  const subjectSelect = document.getElementById('taskSubject');
+  subjectSelect.innerHTML = '<option value="">无科目</option>' + 
+    appData.subjects.map(s => `<option value="${s.id}" ${s.id === task.subjectId ? 'selected' : ''}>${s.name}</option>`).join('');
+  
+  openModal('taskModal');
+}
+
 function saveTask(event) {
   event.preventDefault();
   
@@ -416,14 +452,20 @@ function saveTask(event) {
     subjectId: document.getElementById('taskSubject').value,
     date: document.getElementById('taskDate').value,
     questions: parseInt(document.getElementById('taskQuestions').value),
-    reminderTime: document.getElementById('taskReminder').value || null,
-    completed: false
+    reminderTime: document.getElementById('taskReminder').value || null
   };
 
-  appData.tasks.push({
-    id: generateId(),
-    ...taskData
-  });
+  if (editingTaskId) {
+    const index = appData.tasks.findIndex(t => t.id === editingTaskId);
+    taskData.completed = appData.tasks[index].completed;
+    appData.tasks[index] = { ...appData.tasks[index], ...taskData };
+  } else {
+    appData.tasks.push({
+      id: generateId(),
+      ...taskData,
+      completed: false
+    });
+  }
 
   saveData();
   closeModal('taskModal');
@@ -484,8 +526,73 @@ function editPlan(id) {
   subjectSelect.innerHTML = '<option value="">无科目</option>' + 
     appData.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   
+  renderExistingTasks();
   renderPlanTasks();
   openModal('editPlanModal');
+}
+
+function renderExistingTasks() {
+  const container = document.getElementById('existingTasksList');
+  const uniqueTasks = [];
+  const seenTitles = new Set();
+  
+  appData.tasks.forEach(task => {
+    if (!seenTitles.has(task.title)) {
+      seenTitles.add(task.title);
+      uniqueTasks.push(task);
+    }
+  });
+  
+  if (uniqueTasks.length === 0) {
+    container.innerHTML = '<p style="color: #64748b; text-align: center; padding: 20px;">暂无历史任务</p>';
+    return;
+  }
+  
+  container.innerHTML = uniqueTasks.map(task => {
+    const subject = appData.subjects.find(s => s.id === task.subjectId);
+    return `
+      <div style="display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px; margin-bottom: 4px; background: #f8fafc;">
+        <input type="checkbox" class="existing-task-checkbox" data-title="${task.title}" data-subject="${task.subjectId || ''}" data-questions="${task.questions || 1}" style="width: 18px; height: 18px; cursor: pointer;">
+        <div style="flex: 1;">
+          <div style="font-weight: 500;">${task.title}</div>
+          <div style="font-size: 12px; color: #64748b;">
+            ${subject ? subject.name : '无科目'} · ${task.questions || 1} 题
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addSelectedTasksToPlan() {
+  const checkboxes = document.querySelectorAll('.existing-task-checkbox:checked');
+  const plan = appData.plans.find(p => p.id === editingPlanId);
+  if (!plan.tasks) plan.tasks = [];
+  
+  let addedCount = 0;
+  checkboxes.forEach(checkbox => {
+    const title = checkbox.dataset.title;
+    const subjectId = checkbox.dataset.subject || null;
+    const questions = parseInt(checkbox.dataset.questions) || 1;
+    
+    const exists = plan.tasks.some(t => t.title === title);
+    if (!exists) {
+      plan.tasks.push({
+        title: title,
+        subjectId: subjectId,
+        questions: questions
+      });
+      addedCount++;
+    }
+  });
+  
+  if (addedCount > 0) {
+    saveData();
+    renderPlanTasks();
+    alert(`已添加 ${addedCount} 个任务到计划组`);
+  } else {
+    alert('没有选中新任务或选中的任务已存在于计划组中');
+  }
 }
 
 function openApplyPlanModal(id) {
@@ -615,6 +722,14 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
       overlay.classList.remove('show');
     }
   });
+});
+
+ipcRenderer.on('open-task-modal', () => {
+  openTaskModal();
+});
+
+ipcRenderer.on('open-subject-modal', () => {
+  openSubjectModal();
 });
 
 loadData();
