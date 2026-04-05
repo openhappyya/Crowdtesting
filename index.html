@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Survival</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f5f5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-color: #e5e7eb;
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-1px, 1px); }
+            40% { transform: translate(-1px, -1px); }
+            60% { transform: translate(1px, 1px); }
+            80% { transform: translate(1px, -1px); }
+            100% { transform: translate(0); }
+        }
+        
+        .animate-fadeIn { animation: fadeIn 0.3s ease-out forwards; }
+        .animate-slideUp { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-slideDown { animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-scaleIn { animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-pulse { animation: pulse 2s ease-in-out infinite; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-glitch { animation: glitch 0.3s infinite; }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+            color: white;
+            border: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--text-tertiary);
+        }
+        
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--text-tertiary);
+        }
+        
+        .dialog-bubble {
+            position: relative;
+            max-width: 85%;
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            line-height: 1.6;
+        }
+        
+        .dialog-bubble-left {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+        
+        .dialog-bubble-right {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .word-fragment {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .word-fragment:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .word-fragment:active {
+            cursor: grabbing;
+        }
+        
+        .word-fragment.dragging {
+            opacity: 0.9;
+            transform: scale(1.1);
+            z-index: 1000;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .drop-zone.active {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .avatar-boss {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: white;
+        }
+        
+        .avatar-coworker {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+        }
+        
+        .avatar-pretty {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: white;
+        }
+        
+        .avatar-player {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+        }
+        
+        .timer-critical {
+            color: var(--danger) !important;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+        
+        .choice-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .choice-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .choice-card:hover::before {
+            left: 100%;
+        }
+        
+        .choice-card:hover {
+            border-color: var(--accent-blue);
+            box-shadow: var(--shadow-md);
+            transform: translateX(4px);
+        }
+        
+        .choice-card:active {
+            transform: translateX(2px);
+        }
+        
+        .scene-title {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius-xl);
+        }
+        
+        .ending-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .code-text {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 0.875rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .glitch-text {
+            position: relative;
+        }
+        
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch-text::before {
+            animation: glitch-1 0.3s infinite;
+            color: var(--accent-blue);
+            z-index: -1;
+        }
+        
+        .glitch-text::after {
+            animation: glitch-2 0.3s infinite;
+            color: var(--accent-pink);
+            z-index: -2;
+        }
+        
+        @keyframes glitch-1 {
+            0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+            20% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 2px); }
+            40% { clip-path: inset(40% 0 40% 0); transform: translate(2px, -2px); }
+            60% { clip-path: inset(60% 0 20% 0); transform: translate(-2px, -2px); }
+            80% { clip-path: inset(80% 0 0 0); transform: translate(2px, 2px); }
+        }
+        
+        @keyframes glitch-2 {
+            0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+            20% { clip-path: inset(60% 0 20% 0); transform: translate(2px, -2px); }
+            40% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 2px); }
+            60% { clip-path: inset(80% 0 0 0); transform: translate(2px, 2px); }
+            80% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, -2px); }
+        }
+        
+        @media (max-width: 768px) {
+            .avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .dialog-bubble {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+            
+            .word-fragment {
+                font-size: 13px !important;
+                padding: 10px 14px !important;
+            }
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 999px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="min-h-screen">
+        <div id="start-screen" class="min-h-screen flex flex-col items-center justify-center p-6">
+            <div class="max-w-lg w-full mx-auto text-center">
+                <div class="mb-8 animate-fadeIn">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 mb-6 shadow-xl shadow-blue-500/20">
+                        <span class="text-4xl">💻</span>
+                    </div>
+                    <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-2 tracking-tight">
+                        Office Survival
+                    </h1>
+                    <p class="text-xl text-gray-500 font-medium">Korean Drama Game</p>
+                </div>
+                
+                <div class="card p-6 mb-8 animate-slideUp" style="animation-delay: 0.1s">
+                    <div class="code-text text-left space-y-2">
+                        <p class="text-gray-400">// System initializing...</p>
+                        <p class="text-gray-400">// Monitor status: <span class="text-orange-500">CRITICAL</span></p>
+                        <p class="text-gray-400">// Display mode: <span class="text-red-500">CORRUPTED</span></p>
+                        <p class="text-gray-400">// Warning: Survival rate <span class="text-yellow-500">UNKNOWN</span></p>
+                    </div>
+                </div>
+                
+                <div class="space-y-3 animate-slideUp" style="animation-delay: 0.2s">
+                    <button onclick="startGame()" class="btn-primary w-full py-4 px-6 rounded-2xl font-semibold text-lg shadow-lg shadow-blue-500/25">
+                        Start Game
+                    </button>
+                    <button onclick="showTutorial()" class="btn-secondary w-full py-4 px-6 rounded-2xl font-medium">
+                        How to Play
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tutorial-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-6">
+            <div class="max-w-lg w-full mx-auto">
+                <div class="ending-card p-8 animate-scaleIn">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 mb-4">
+                            <span class="text-3xl">📖</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900">How to Play</h2>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                                <span class="text-lg">🎯</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Objective</h3>
+                                <p class="text-gray-500 text-sm leading-relaxed">Complete corrupted Korean dialogues to survive your first day at a major Korean tech company.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+                                <span class="text-lg">📊</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Approval Meter</h3>
+                                <p class="text-gray-500 text-sm leading-relaxed">The top progress bar shows your boss/colleagues' approval. Choose honorifics or casual speech wisely.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
+                                <span class="text-lg">🧩</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Word Cloud</h3>
+                                <p class="text-gray-500 text-sm leading-relaxed">Drag Korean fragments to fill in the blanks before time runs out.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center">
+                                <span class="text-lg">🎭</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Multiple Endings</h3>
+                                <p class="text-gray-500 text-sm leading-relaxed">Your choices determine your fate.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="hideTutorial()" class="btn-primary w-full py-4 px-6 rounded-2xl font-semibold mt-8">
+                        Got it!
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="game-screen" class="hidden min-h-screen flex flex-col bg-gray-50">
+            <div class="glass border-b border-gray-200/50 px-4 py-3 md:px-6 md:py-4 sticky top-0 z-50">
+                <div class="max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">👁️</span>
+                            <span class="text-sm font-medium text-gray-700">Approval</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div id="timer-display" class="hidden">
+                                <span class="text-sm font-mono font-semibold text-gray-600">
+                                    ⏱️ <span id="timer">10</span>s
+                                </span>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                Scene <span id="scene-number" class="font-semibold text-gray-900">1</span>/6
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div id="favor-bar" class="progress-fill bg-gradient-to-r from-red-500 via-yellow-500 to-green-500" style="width: 50%"></div>
+                    </div>
+                    
+                    <div class="flex justify-between text-xs text-gray-400 mt-1.5">
+                        <span>Danger</span>
+                        <span>Neutral</span>
+                        <span>Safe</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex-1 relative overflow-hidden">
+                <div id="dialog-area" class="max-w-3xl mx-auto px-4 py-6 md:px-6 space-y-4 overflow-y-auto" style="max-height: calc(100vh - 220px);">
+                </div>
+                
+                <div id="word-cloud-area" class="hidden absolute inset-0 pointer-events-none">
+                </div>
+                
+                <div id="drop-zone-container" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 w-11/12 max-w-md z-40">
+                    <div id="drop-zone" class="drop-zone bg-white/90 backdrop-blur-sm p-5 text-center">
+                        <p class="text-sm text-gray-400 mb-2">Drag here</p>
+                        <div id="dropped-word" class="text-xl font-bold text-gray-900 min-h-[2rem]"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="choices-area" class="glass border-t border-gray-200/50 px-4 py-4 md:px-6">
+                <div id="choices-container" class="max-w-3xl mx-auto space-y-2">
+                </div>
+            </div>
+        </div>
+        
+        <div id="ending-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-6 bg-gray-50">
+            <div class="max-w-lg w-full mx-auto">
+                <div class="ending-card p-8 text-center animate-scaleIn">
+                    <div id="ending-icon" class="text-7xl mb-6"></div>
+                    <h2 id="ending-title" class="text-2xl md:text-3xl font-bold text-gray-900 mb-3"></h2>
+                    <p id="ending-subtitle" class="text-gray-500 mb-6"></p>
+                    <div id="ending-description" class="text-left text-gray-600 text-sm leading-relaxed p-5 bg-gray-50 rounded-2xl mb-8"></div>
+                    
+                    <div class="space-y-3">
+                        <button onclick="restartGame()" class="btn-primary w-full py-4 px-6 rounded-2xl font-semibold">
+                            Play Again
+                        </button>
+                        <button onclick="backToStart()" class="btn-secondary w-full py-4 px-6 rounded-2xl font-medium">
+                            Back to Home
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NPCS = {
+            boss: {
+                name: '김팀장',
+                emoji: '👨‍💼',
+                avatarClass: 'avatar-boss'
+            },
+            coworker: {
+                name: '이대리',
+                emoji: '👨‍💻',
+                avatarClass: 'avatar-coworker'
+            },
+            prettyCoworker: {
+                name: '박대리',
+                emoji: '👩‍💼',
+                avatarClass: 'avatar-pretty'
+            }
+        };
+        
+        const WORD_FRAGMENTS = {
+            honorifics: [
+                { word: '습니다', type: 'honorific' },
+                { word: '요', type: 'honorific' },
+                { word: 'ㅂ니다', type: 'honorific' },
+                { word: '어요', type: 'honorific' },
+                { word: '아요', type: 'honorific' },
+                { word: '입니다', type: 'honorific' },
+                { word: '이시죠', type: 'honorific' },
+                { word: '해주실', type: 'honorific' },
+                { word: '고쳐주세요', type: 'honorific' }
+            ],
+            casual: [
+                { word: '야', type: 'casual' },
+                { word: '어', type: 'casual' },
+                { word: '아', type: 'casual' },
+                { word: '지', type: 'casual' },
+                { word: '네', type: 'casual' },
+                { word: '먹을', type: 'casual' }
+            ],
+            connectors: [
+                { word: '그래서', type: 'connector' },
+                { word: '하지만', type: 'connector' },
+                { word: '그러면', type: 'connector' },
+                { word: '그리고', type: 'connector' },
+                { word: '그러나', type: 'connector' }
+            ],
+            internet: [
+                { word: 'ㅋㅋㅋ', type: 'internet' },
+                { word: '대박', type: 'internet' },
+                { word: '짱', type: 'internet' },
+                { word: '헐', type: 'internet' },
+                { word: '어머', type: 'internet' }
+            ],
+            business: [
+                { word: '확인', type: 'business' },
+                { word: '검토', type: 'business' },
+                { word: '논의', type: 'business' },
+                { word: '진행', type: 'business' },
+                { word: '완료', type: 'business' }
+            ]
+        };
+        
+        const SCENES = [
+            {
+                id: 1,
+                title: '첫 출근',
+                npc: 'boss',
+                dialogs: [
+                    {
+                        speaker: 'boss',
+                        koreanText: '새로 온 개발자 [BLANK]?',
+                        missingWord: '입니다',
+                        wordType: 'honorific',
+                        choices: [
+                            { korean: '네, 반갑습니다.', honorific: true, favorChange: 10, nextScene: 2 },
+                            { korean: '응, 나야.', honorific: false, favorChange: -15, nextScene: 2 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: '첫 업무',
+                npc: 'boss',
+                dialogs: [
+                    {
+                        speaker: 'boss',
+                        koreanText: '이 프로젝트를 오늘까지 [BLANK]?',
+                        missingWord: '해주실',
+                        wordType: 'honorific',
+                        choices: [
+                            { korean: '네, 최선을 다하겠습니다.', honorific: true, favorChange: 15, nextScene: 3 },
+                            { korean: '알겠어.', honorific: false, favorChange: -10, nextScene: 3 },
+                            { korean: '오늘까지요? 조금 힘들 것 같은데...', honorific: true, favorChange: -5, nextScene: 3 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: '동료',
+                npc: 'coworker',
+                dialogs: [
+                    {
+                        speaker: 'coworker',
+                        koreanText: '야, 점심 뭐 [BLANK]?',
+                        missingWord: '먹을',
+                        wordType: 'casual',
+                        choices: [
+                            { korean: '저는 아직 정하지 않았는데요. 대리님은요?', honorific: true, favorChange: 5, nextScene: 4 },
+                            { korean: '나도 아직. 같이 먹을래?', honorific: false, favorChange: 10, nextScene: 4 },
+                            { korean: '글쎄요... 그냥 혼자 먹을게요.', honorific: true, favorChange: -5, nextScene: 4 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: '박대리',
+                npc: 'prettyCoworker',
+                dialogs: [
+                    {
+                        speaker: 'prettyCoworker',
+                        koreanText: '안녕하세요! 새로 오신 분 [BLANK]?',
+                        missingWord: '이시죠',
+                        wordType: 'honorific',
+                        choices: [
+                            { korean: '네, 안녕하세요! 반갑습니다.', honorific: true, favorChange: 15, nextScene: 5, unlockPrettyCoworker: true },
+                            { korean: '응, 나야.', honorific: false, favorChange: -10, nextScene: 5 },
+                            { korean: '네, 잘 부탁드립니다. 혹시 점심 같이 드실래요?', honorific: true, favorChange: 20, nextScene: 5, unlockPrettyCoworker: true, boldMove: true }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: '긴급 업무',
+                npc: 'boss',
+                dialogs: [
+                    {
+                        speaker: 'boss',
+                        koreanText: '이 버그를 지금 당장 [BLANK]!',
+                        missingWord: '고쳐주세요',
+                        wordType: 'honorific',
+                        choices: [
+                            { korean: '네, 지금 바로 확인하겠습니다!', honorific: true, favorChange: 20, nextScene: 6 },
+                            { korean: '알겠어, 잠깐만.', honorific: false, favorChange: -25, nextScene: 6 },
+                            { korean: '죄송합니다, 지금 점심 먹으려고 했는데...', honorific: true, favorChange: -15, nextScene: 6 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: '결정적 순간',
+                npc: 'boss',
+                dialogs: [
+                    {
+                        speaker: 'boss',
+                        koreanText: '수고했[BLANK]. 내일까지 리포트를 제출해.',
+                        missingWord: '습니다',
+                        wordType: 'honorific',
+                        choices: [
+                            { korean: '네, 감사합니다. 내일 아침까지 꼭 제출하겠습니다!', honorific: true, favorChange: 25, nextScene: 'ending' },
+                            { korean: '알겠습니다. 그런데 오늘 좀 일찍 퇴근해도 될까요?', honorific: true, favorChange: 5, nextScene: 'ending' },
+                            { korean: '내일까지요? 오늘 야근해야 하나요...', honorific: false, favorChange: -20, nextScene: 'ending' }
+                        ]
+                    }
+                ]
+            }
+        ];
+        
+        const ENDINGS = {
+            good: {
+                icon: '🎉',
+                title: 'Rising Star',
+                subtitle: 'You impressed everyone!',
+                description: `
+                    <p class="mb-3">김팀장이 만족스럽게 고개를 끄덕입니다: "좋아, 자네 같은 인재가 필요했어."</p>
+                    <p class="mb-3">이대리가 어깨를 두드립니다: "야, 앞으로 잘 부탁한다! 점심은 내가 쏜다."</p>
+                    <p class="text-pink-600">박대리가 미소를 지으며 말합니다: "저녁에 같이 간장게장 먹으러 갈래요? 제가 맛있는 집 알아요."</p>
+                    <p class="mt-4 text-green-600 font-semibold">🌟 Congratulations! You secured your position and scored a date!</p>
+                `
+            },
+            neutral: {
+                icon: '😐',
+                title: 'Just Another Day',
+                subtitle: 'You survived your first day',
+                description: `
+                    <p class="mb-3">김팀장이 무표정으로 말합니다: "알겠어, 내일까지 제출해."</p>
+                    <p class="mb-3">이대리가 어깨를 으쓱합니다: "글쎄, 그냥 평범하게 지내는 게 좋을 걸."</p>
+                    <p class="mb-3">박대리가 정중하게 인사합니다: "수고하셨어요. 내일 뵐게요."</p>
+                    <p class="mt-4 text-yellow-600">📝 You survived, but didn't particularly stand out. Office life is a marathon...</p>
+                `
+            },
+            bad: {
+                icon: '😰',
+                title: 'Overtime Hell',
+                subtitle: 'You\'re stuck working late...',
+                description: `
+                    <p class="mb-3 text-red-600">김팀장이 인상을 찌푸립니다: "야, 이런 식으로 일하면 어떻게 해? 오늘 야근해."</p>
+                    <p class="mb-3">이대리가 미안하다는 표정으로 말합니다: "미안, 나도 도와주고 싶지만... 내가 먼저 퇴근할게."</p>
+                    <p class="mb-3">박대리가 걱정스럽게 말합니다: "괜찮아요? 필요하면 커피 사다 드릴게요."</p>
+                    <p class="mt-4 text-red-600 font-semibold">💀 You stare at the empty office. Tonight is going to be a long night...</p>
+                `
+            },
+            date: {
+                icon: '💕',
+                title: 'The Crab Date',
+                subtitle: 'You scored a date with Park Daeri!',
+                description: `
+                    <p class="mb-3 text-pink-600">박대리가 수줍게 고개를 숙이며 말합니다: "저... 저녁에 시간 있으세요? 제가 맛있는 간장게장 집 알아요."</p>
+                    <p class="mb-3">김팀장이 드물게 미소를 짓습니다: "좋아, 젊은이들은 데이트나 해. 일은 내일 해도 돼."</p>
+                    <p class="mb-3">이대리가 놀리듯 말합니다: "오~ 대박! 우리 막내가 벌써부터..."</p>
+                    <p class="mt-4 text-pink-600 font-semibold">🦀 That night, you and Park Daeri enjoy delicious crab at a cozy restaurant. Maybe life in Seoul isn't so bad...</p>
+                `
+            }
+        };
+        
+        let gameState = {
+            currentScene: 0,
+            currentDialog: 0,
+            favorPoints: 50,
+            unlockedPrettyCoworker: false,
+            boldMove: false,
+            isWordCloudMode: false,
+            timerInterval: null,
+            timeLeft: 10,
+            draggedElement: null,
+            correctWord: null
+        };
+        
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+        
+        function playSound(type) {
+            if (!audioCtx) return;
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            switch(type) {
+                case 'dialog':
+                    oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.1);
+                    break;
+                case 'success':
+                    oscillator.frequency.setValueAtTime(523, audioCtx.currentTime);
+                    oscillator.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                    break;
+                case 'error':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.2);
+                    break;
+                case 'warning':
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    oscillator.frequency.setValueAtTime(220, audioCtx.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                    break;
+                case 'click':
+                    oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.05);
+                    break;
+            }
+        }
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('#app > div').forEach(div => {
+                div.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+        
+        function showTutorial() {
+            playSound('click');
+            showScreen('tutorial-screen');
+        }
+        
+        function hideTutorial() {
+            playSound('click');
+            showScreen('start-screen');
+        }
+        
+        function updateFavorBar() {
+            const bar = document.getElementById('favor-bar');
+            const percentage = Math.max(0, Math.min(100, gameState.favorPoints));
+            bar.style.width = percentage + '%';
+            
+            if (percentage < 30) {
+                bar.classList.add('animate-pulse');
+            } else {
+                bar.classList.remove('animate-pulse');
+            }
+        }
+        
+        function updateSceneNumber() {
+            document.getElementById('scene-number').textContent = gameState.currentScene + 1;
+        }
+        
+        function createDialogBubble(speaker, koreanText, isPlayer = false) {
+            const npc = NPCS[speaker];
+            const dialogArea = document.getElementById('dialog-area');
+            
+            const bubble = document.createElement('div');
+            bubble.className = `flex ${isPlayer ? 'justify-end' : 'justify-start'} animate-slideUp`;
+            
+            if (isPlayer) {
+                bubble.innerHTML = `
+                    <div class="flex flex-row-reverse items-end max-w-[85%]">
+                        <div class="avatar avatar-player ml-3">😊</div>
+                        <div class="dialog-bubble dialog-bubble-right">
+                            <div class="font-medium">${koreanText}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                bubble.innerHTML = `
+                    <div class="flex items-end max-w-[85%]">
+                        <div class="avatar ${npc.avatarClass} mr-3">${npc.emoji}</div>
+                        <div>
+                            <div class="text-xs font-medium text-gray-500 mb-1.5 ml-1">${npc.name}</div>
+                            <div class="dialog-bubble dialog-bubble-left">
+                                <div class="font-medium glitch-text" data-text="${koreanText}">${koreanText}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            dialogArea.appendChild(bubble);
+            playSound('dialog');
+            
+            dialogArea.scrollTop = dialogArea.scrollHeight;
+            
+            return bubble;
+        }
+        
+        function createChoices(choices) {
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+            
+            choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-card w-full text-left animate-slideUp';
+                btn.style.animationDelay = `${index * 0.08}s`;
+                
+                btn.innerHTML = `
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-900">${choice.korean}</div>
+                        </div>
+                        <div class="flex-shrink-0 flex flex-col items-end gap-1">
+                            <span class="text-gray-300">→</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full ${choice.honorific ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500'}">
+                                ${choice.honorific ? 'Polite' : 'Casual'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                
+                btn.onclick = () => selectChoice(choice);
+                container.appendChild(btn);
+            });
+        }
+        
+        function selectChoice(choice) {
+            playSound('click');
+            
+            gameState.favorPoints += choice.favorChange;
+            updateFavorBar();
+            
+            if (choice.unlockPrettyCoworker) {
+                gameState.unlockedPrettyCoworker = true;
+            }
+            if (choice.boldMove) {
+                gameState.boldMove = true;
+            }
+            
+            const feedback = document.createElement('div');
+            feedback.className = `text-center py-2 px-4 rounded-xl mb-2 text-sm font-medium animate-slideUp ${choice.favorChange > 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`;
+            feedback.innerHTML = choice.favorChange > 0 ? `Approval +${choice.favorChange}` : `Approval ${choice.favorChange}`;
+            
+            const container = document.getElementById('choices-container');
+            container.insertBefore(feedback, container.firstChild);
+            
+            createDialogBubble('player', choice.korean, true);
+            
+            setTimeout(() => {
+                if (choice.nextScene === 'ending') {
+                    showEnding();
+                } else {
+                    gameState.currentScene = choice.nextScene - 1;
+                    updateSceneNumber();
+                    setTimeout(() => startScene(), 500);
+                }
+            }, 1000);
+        }
+        
+        function startWordCloudMode(dialog) {
+            gameState.isWordCloudMode = true;
+            gameState.correctWord = dialog.missingWord;
+            gameState.timeLeft = 10;
+            
+            const wordCloudArea = document.getElementById('word-cloud-area');
+            const dropZoneContainer = document.getElementById('drop-zone-container');
+            const timerDisplay = document.getElementById('timer-display');
+            
+            wordCloudArea.classList.remove('hidden');
+            dropZoneContainer.classList.remove('hidden');
+            timerDisplay.classList.remove('hidden');
+            
+            wordCloudArea.innerHTML = '';
+            
+            const allFragments = [];
+            
+            const correctFragment = { 
+                word: dialog.missingWord, 
+                type: dialog.wordType,
+                isCorrect: true 
+            };
+            allFragments.push(correctFragment);
+            
+            const fragmentTypes = ['honorifics', 'casual', 'connectors', 'internet', 'business'];
+            const otherTypes = fragmentTypes.filter(t => t !== dialog.wordType);
+            
+            for (let i = 0; i < 4; i++) {
+                const type = otherTypes[Math.floor(Math.random() * otherTypes.length)];
+                const fragments = WORD_FRAGMENTS[type];
+                const fragment = fragments[Math.floor(Math.random() * fragments.length)];
+                allFragments.push({...fragment, isCorrect: false});
+            }
+            
+            allFragments.sort(() => Math.random() - 0.5);
+            
+            const positions = [
+                { top: '8%', left: '4%' },
+                { top: '12%', right: '4%' },
+                { top: '35%', left: '2%' },
+                { top: '40%', right: '2%' },
+                { top: '22%', left: '50%', transform: 'translateX(-50%)' }
+            ];
+            
+            const colors = [
+                'from-blue-500 to-indigo-500',
+                'from-purple-500 to-pink-500',
+                'from-orange-500 to-red-500',
+                'from-green-500 to-teal-500',
+                'from-indigo-500 to-purple-500'
+            ];
+            
+            const shuffledColors = [...colors].sort(() => Math.random() - 0.5);
+            
+            allFragments.forEach((fragment, index) => {
+                const pos = positions[index % positions.length];
+                const color = shuffledColors[index % shuffledColors.length];
+                const fragElement = document.createElement('div');
+                fragElement.className = `word-fragment absolute pointer-events-auto px-4 py-3 rounded-2xl font-bold text-white shadow-lg bg-gradient-to-br ${color} animate-float`;
+                
+                fragElement.style.top = pos.top;
+                fragElement.style.left = pos.left;
+                fragElement.style.right = pos.right;
+                if (pos.transform) fragElement.style.transform = pos.transform;
+                fragElement.style.animationDelay = `${index * 0.15}s`;
+                
+                fragElement.innerHTML = `
+                    <div class="text-lg">${fragment.word}</div>
+                `;
+                
+                fragElement.dataset.word = fragment.word;
+                fragElement.dataset.isCorrect = fragment.isCorrect;
+                
+                setupDragEvents(fragElement);
+                
+                wordCloudArea.appendChild(fragElement);
+            });
+            
+            startTimer();
+        }
+        
+        function setupDragEvents(element) {
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+            
+            const onStart = (e) => {
+                e.preventDefault();
+                isDragging = true;
+                element.classList.add('dragging');
+                
+                const touch = e.touches ? e.touches[0] : e;
+                startX = touch.clientX;
+                startY = touch.clientY;
+                
+                const rect = element.getBoundingClientRect();
+                initialLeft = rect.left;
+                initialTop = rect.top;
+                
+                element.style.position = 'fixed';
+                element.style.left = initialLeft + 'px';
+                element.style.top = initialTop + 'px';
+                element.style.right = 'auto';
+                element.style.transform = 'none';
+                element.style.zIndex = '1000';
+                
+                playSound('click');
+            };
+            
+            const onMove = (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                const touch = e.touches ? e.touches[0] : e;
+                const deltaX = touch.clientX - startX;
+                const deltaY = touch.clientY - startY;
+                
+                element.style.left = (initialLeft + deltaX) + 'px';
+                element.style.top = (initialTop + deltaY) + 'px';
+                
+                const dropZone = document.getElementById('drop-zone');
+                const dropRect = dropZone.getBoundingClientRect();
+                const elemRect = element.getBoundingClientRect();
+                
+                if (isOverlapping(elemRect, dropRect)) {
+                    dropZone.classList.add('active');
+                } else {
+                    dropZone.classList.remove('active');
+                }
+            };
+            
+            const onEnd = (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                element.classList.remove('dragging');
+                
+                const dropZone = document.getElementById('drop-zone');
+                const dropRect = dropZone.getBoundingClientRect();
+                const elemRect = element.getBoundingClientRect();
+                
+                if (isOverlapping(elemRect, dropRect)) {
+                    const word = element.dataset.word;
+                    const isCorrect = element.dataset.isCorrect === 'true';
+                    
+                    if (isCorrect) {
+                        handleCorrectDrop(word, element);
+                    } else {
+                        handleWrongDrop(word, element);
+                    }
+                } else {
+                    element.style.position = 'absolute';
+                    element.style.left = element.dataset.originalLeft || 'auto';
+                    element.style.right = element.dataset.originalRight || 'auto';
+                    element.style.top = element.dataset.originalTop || 'auto';
+                    element.style.zIndex = 'auto';
+                }
+                
+                dropZone.classList.remove('active');
+            };
+            
+            element.addEventListener('mousedown', onStart);
+            element.addEventListener('touchstart', onStart, { passive: false });
+            
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchend', onEnd);
+        }
+        
+        function isOverlapping(rect1, rect2) {
+            return !(rect1.right < rect2.left || 
+                     rect1.left > rect2.right || 
+                     rect1.bottom < rect2.top || 
+                     rect1.top > rect2.bottom);
+        }
+        
+        function handleCorrectDrop(word, element) {
+            playSound('success');
+            stopTimer();
+            
+            const droppedWord = document.getElementById('dropped-word');
+            droppedWord.textContent = word;
+            droppedWord.classList.add('animate-scaleIn');
+            
+            gameState.favorPoints += 15;
+            updateFavorBar();
+            
+            setTimeout(() => {
+                endWordCloudMode(true);
+            }, 1000);
+        }
+        
+        function handleWrongDrop(word, element) {
+            playSound('error');
+            
+            const droppedWord = document.getElementById('dropped-word');
+            droppedWord.textContent = '✗ ' + word;
+            droppedWord.style.color = '#ef4444';
+            
+            const dropZone = document.getElementById('drop-zone');
+            dropZone.classList.add('animate-shake');
+            
+            gameState.favorPoints -= 10;
+            updateFavorBar();
+            
+            setTimeout(() => {
+                droppedWord.textContent = '';
+                droppedWord.style.color = '';
+                dropZone.classList.remove('animate-shake');
+                
+                element.style.opacity = '0.5';
+                element.style.pointerEvents = 'none';
+            }, 500);
+        }
+        
+        function startTimer() {
+            const timerElement = document.getElementById('timer');
+            const timerDisplay = document.getElementById('timer-display');
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                timerElement.textContent = gameState.timeLeft;
+                
+                if (gameState.timeLeft <= 3) {
+                    timerDisplay.classList.add('timer-critical');
+                    playSound('warning');
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    stopTimer();
+                    endWordCloudMode(false);
+                }
+            }, 1000);
+        }
+        
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+        
+        function endWordCloudMode(success) {
+            gameState.isWordCloudMode = false;
+            
+            const wordCloudArea = document.getElementById('word-cloud-area');
+            const dropZoneContainer = document.getElementById('drop-zone-container');
+            const timerDisplay = document.getElementById('timer-display');
+            
+            wordCloudArea.classList.add('hidden');
+            dropZoneContainer.classList.add('hidden');
+            timerDisplay.classList.add('hidden');
+            timerDisplay.classList.remove('timer-critical');
+            
+            document.getElementById('dropped-word').textContent = '';
+            
+            if (!success) {
+                playSound('error');
+                gameState.favorPoints -= 15;
+                updateFavorBar();
+                
+                const feedback = document.createElement('div');
+                feedback.className = 'text-center py-3 px-4 rounded-xl bg-red-50 text-red-600 text-sm font-medium mb-4 animate-slideUp';
+                feedback.innerHTML = '⏱️ Time\'s up! Approval -15';
+                
+                const dialogArea = document.getElementById('dialog-area');
+                dialogArea.appendChild(feedback);
+            }
+            
+            setTimeout(() => {
+                const scene = SCENES[gameState.currentScene];
+                const dialog = scene.dialogs[gameState.currentDialog];
+                createChoices(dialog.choices);
+            }, 500);
+        }
+        
+        function startScene() {
+            const scene = SCENES[gameState.currentScene];
+            const dialog = scene.dialogs[gameState.currentDialog];
+            
+            document.getElementById('choices-container').innerHTML = '';
+            
+            const titleBanner = document.createElement('div');
+            titleBanner.className = 'scene-title py-3 px-6 text-center mb-6 animate-slideDown';
+            titleBanner.innerHTML = `
+                <span class="text-sm font-semibold text-blue-600">Scene ${scene.id}</span>
+                <span class="mx-2 text-blue-300">•</span>
+                <span class="text-sm font-medium text-gray-700">${scene.title}</span>
+            `;
+            
+            const dialogArea = document.getElementById('dialog-area');
+            dialogArea.appendChild(titleBanner);
+            
+            setTimeout(() => {
+                createDialogBubble(dialog.speaker, dialog.koreanText);
+                
+                setTimeout(() => {
+                    startWordCloudMode(dialog);
+                }, 1000);
+            }, 500);
+        }
+        
+        function showEnding() {
+            stopTimer();
+            
+            let endingType;
+            
+            if (gameState.boldMove && gameState.unlockedPrettyCoworker && gameState.favorPoints >= 80) {
+                endingType = 'date';
+            } else if (gameState.favorPoints >= 70) {
+                endingType = 'good';
+            } else if (gameState.favorPoints >= 40) {
+                endingType = 'neutral';
+            } else {
+                endingType = 'bad';
+            }
+            
+            const ending = ENDINGS[endingType];
+            
+            document.getElementById('ending-icon').textContent = ending.icon;
+            document.getElementById('ending-title').textContent = ending.title;
+            document.getElementById('ending-subtitle').textContent = ending.subtitle;
+            document.getElementById('ending-description').innerHTML = ending.description;
+            
+            if (endingType === 'good' || endingType === 'date') {
+                playSound('success');
+            } else if (endingType === 'bad') {
+                playSound('error');
+            }
+            
+            showScreen('ending-screen');
+        }
+        
+        function startGame() {
+            initAudio();
+            playSound('click');
+            
+            gameState = {
+                currentScene: 0,
+                currentDialog: 0,
+                favorPoints: 50,
+                unlockedPrettyCoworker: false,
+                boldMove: false,
+                isWordCloudMode: false,
+                timerInterval: null,
+                timeLeft: 10,
+                draggedElement: null,
+                correctWord: null
+            };
+            
+            document.getElementById('dialog-area').innerHTML = '';
+            document.getElementById('choices-container').innerHTML = '';
+            
+            updateFavorBar();
+            updateSceneNumber();
+            
+            showScreen('game-screen');
+            
+            setTimeout(() => startScene(), 500);
+        }
+        
+        function restartGame() {
+            playSound('click');
+            startGame();
+        }
+        
+        function backToStart() {
+            playSound('click');
+            stopTimer();
+            showScreen('start-screen');
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('start-screen');
+        });
+    </script>
+</body>
+</html>
