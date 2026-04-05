@@ -1,1 +1,9 @@
 node_modules/
+dist/
+.angular/
+*.db
+*.sqlite
+uploads/
+data/
+.DS_Store
+Thumbs.db
